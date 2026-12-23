@@ -12,6 +12,6 @@ Regenerate with `node scripts/generate-contract-api-reference.mjs`; CI runs the 
 | Multi-Sig Wallet | `soroban-forge-multi-sig-wallet` | 48 | [multisig.md](./multisig.md) |
 | DAO Governance | `soroban-forge-dao-governance` | 55 | [dao.md](./dao.md) |
 | Subscription Payments | `soroban-forge-subscription-payments` | 45 | [subscription.md](./subscription.md) |
-| Marketplace Royalties | `soroban-forge-marketplace-royalties` | 42 | [marketplace.md](./marketplace.md) |
+| Marketplace Royalties | `soroban-forge-marketplace-royalties` | 45 | [marketplace.md](./marketplace.md) |
 
-Total: 267 entrypoints across 6 contracts.
+Total: 270 entrypoints across 6 contracts.

@@ -210,6 +210,18 @@
       ]
     },
     {
+      "name": "get_pending_royalty",
+      "inputs": [
+        {
+          "name": "collection",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "option<udt:PendingRoyalty>"
+      ]
+    },
+    {
       "name": "get_recipient_collections",
       "inputs": [
         {
@@ -267,6 +279,18 @@
       ],
       "outputs": [
         "option<u64>"
+      ]
+    },
+    {
+      "name": "get_royalty_increase_delay",
+      "inputs": [
+        {
+          "name": "collection",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "u64"
       ]
     },
     {
@@ -534,6 +558,22 @@
       ]
     },
     {
+      "name": "set_royalty_increase_delay",
+      "inputs": [
+        {
+          "name": "collection",
+          "type": "address"
+        },
+        {
+          "name": "delay_secs",
+          "type": "u64"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
       "name": "set_royalty_splits",
       "inputs": [
         {
@@ -750,6 +790,28 @@
         {
           "name": "bps",
           "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "RoyaltyIncreaseScheduled",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "collection",
+          "type": "address"
+        },
+        {
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "name": "bps",
+          "type": "u32"
+        },
+        {
+          "name": "effective_at",
+          "type": "u64"
         }
       ]
     },
@@ -982,6 +1044,24 @@
         {
           "name": "ProposalExpired",
           "value": 22
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "PendingRoyalty",
+      "fields": [
+        {
+          "name": "bps",
+          "type": "u32"
+        },
+        {
+          "name": "effective_at",
+          "type": "u64"
+        },
+        {
+          "name": "recipients",
+          "type": "vec<udt:RoyaltyShare>"
         }
       ]
     },

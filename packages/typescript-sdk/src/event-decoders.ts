@@ -430,6 +430,15 @@ export const MARKETPLACE_EVENT_SPECS = {
       new_tiers: "vec<tuple<i128,u32>>",
     },
   },
+  RoyaltyIncreaseScheduled: {
+    topics: 1,
+    fields: {
+      collection: "address",
+      recipient: "address",
+      bps: "u32",
+      effective_at: "u64",
+    },
+  },
   SaleSettled: {
     topics: 1,
     fields: {

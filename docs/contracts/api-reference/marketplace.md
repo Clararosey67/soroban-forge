@@ -5,7 +5,7 @@
 - **Contract**: `soroban-forge-marketplace-royalties`
 - **Crate**: `crates/marketplace-royalties`
 - **Spec**: `packages/typescript-sdk/src/abi-fixtures/marketplace.json` (`soroban-forge/contract-abi@1`)
-- **Entrypoints**: 42
+- **Entrypoints**: 45
 
 See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the [API reference index](./README.md).
 
@@ -95,6 +95,12 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 - **Returns**: `option<address>`
 - **Errors**: None (function does not return a `Result`)
 
+### `get_pending_royalty`
+
+- **Args**: `collection`: `address`
+- **Returns**: `option<udt:PendingRoyalty>`
+- **Errors**: None (function does not return a `Result`)
+
 ### `get_recipient_collections`
 
 - **Args**: `recipient`: `address`, `offset`: `u32`, `limit`: `u32`
@@ -117,6 +123,12 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 
 - **Args**: `collection`: `address`
 - **Returns**: `option<u64>`
+- **Errors**: None (function does not return a `Result`)
+
+### `get_royalty_increase_delay`
+
+- **Args**: `collection`: `address`
+- **Returns**: `u64`
 - **Errors**: None (function does not return a `Result`)
 
 ### `get_royalty_splits`
@@ -218,6 +230,12 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 ### `set_royalty_expiry`
 
 - **Args**: `collection`: `address`, `expires_at`: `option<u64>`
+- **Returns**: `result<void,udt:ForgeError>`
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
+
+### `set_royalty_increase_delay`
+
+- **Args**: `collection`: `address`, `delay_secs`: `u64`
 - **Returns**: `result<void,udt:ForgeError>`
 - **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
