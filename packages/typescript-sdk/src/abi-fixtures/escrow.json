@@ -151,6 +151,38 @@
       ]
     },
     {
+      "name": "create_escrow_with_registry",
+      "inputs": [
+        {
+          "name": "buyer",
+          "type": "address"
+        },
+        {
+          "name": "seller",
+          "type": "address"
+        },
+        {
+          "name": "arbiter",
+          "type": "address"
+        },
+        {
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "name": "amount",
+          "type": "i128"
+        },
+        {
+          "name": "timeout",
+          "type": "u64"
+        }
+      ],
+      "outputs": [
+        "result<u64,udt:ForgeError>"
+      ]
+    },
+    {
       "name": "create_escrow_with_review",
       "inputs": [
         {
@@ -495,6 +527,18 @@
       ]
     },
     {
+      "name": "is_arbiter_registered",
+      "inputs": [
+        {
+          "name": "arbiter",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "bool"
+      ]
+    },
+    {
       "name": "preflight_deposit",
       "inputs": [
         {
@@ -536,6 +580,18 @@
         {
           "name": "escrow_id",
           "type": "u64"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "register_arbiter",
+      "inputs": [
+        {
+          "name": "arbiter",
+          "type": "address"
         }
       ],
       "outputs": [
@@ -596,6 +652,18 @@
         {
           "name": "amount",
           "type": "i128"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "remove_arbiter",
+      "inputs": [
+        {
+          "name": "arbiter",
+          "type": "address"
         }
       ],
       "outputs": [
@@ -749,6 +817,26 @@
   ],
   "events": [
     {
+      "name": "ArbiterRegistered",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "arbiter",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "name": "ArbiterRemoved",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "arbiter",
+          "type": "address"
+        }
+      ]
+    },
+    {
       "name": "ArbiterReplaced",
       "dataFormat": "scSpecEventDataFormatMap",
       "params": [
@@ -762,6 +850,20 @@
         },
         {
           "name": "new_arbiter",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "name": "ArbiterSelected",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "escrow_id",
+          "type": "u64"
+        },
+        {
+          "name": "arbiter",
           "type": "address"
         }
       ]
@@ -1601,6 +1703,14 @@
         {
           "name": "TrancheIndexOutOfRange",
           "value": 18
+        },
+        {
+          "name": "ArbiterNotRegistered",
+          "value": 19
+        },
+        {
+          "name": "ArbiterAlreadyRegistered",
+          "value": 20
         }
       ]
     },
@@ -1761,6 +1871,14 @@
     {
       "name": "TrancheIndexOutOfRange",
       "code": 18
+    },
+    {
+      "name": "ArbiterNotRegistered",
+      "code": 19
+    },
+    {
+      "name": "ArbiterAlreadyRegistered",
+      "code": 20
     }
   ]
 }

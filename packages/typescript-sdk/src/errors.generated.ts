@@ -22,7 +22,9 @@ export const FORGE_ERRORS: Record<number, string> = {
   [15]: "ProposerCooldown",
   [16]: "ReleasePending",
   [17]: "InvalidState",
-  [18]: "TrancheIndexOutOfRange"
+  [18]: "TrancheIndexOutOfRange",
+  [19]: "ArbiterNotRegistered",
+  [20]: "ArbiterAlreadyRegistered"
 };
 
 /**

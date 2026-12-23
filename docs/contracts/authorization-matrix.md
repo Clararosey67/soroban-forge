@@ -76,6 +76,9 @@ creation so they can act later.
 | `cancel_basket` | buyer | `NotFound`; `InvalidInput` (not `Pending`) | none; nothing was funded |
 | `replace_arbiter` | buyer and seller | `NotFound`; `InvalidState` (not `Pending` or `Funded`); `InvalidInput` (new arbiter equals buyer, seller, or current arbiter) | none |
 | `replace_basket_arbiter` | buyer and seller | `NotFound`; `InvalidState` (not `Pending` or `Funded`); `InvalidInput` (new arbiter equals a party or the current arbiter) | none |
+| `register_arbiter` | the arbiter | `ArbiterAlreadyRegistered` | none |
+| `remove_arbiter` | the arbiter | `ArbiterNotRegistered` | none |
+| `create_escrow_with_registry` | buyer | `ArbiterNotRegistered`; same as `create_escrow` | none |
 | `extend_deadline` | buyer | `NotFound`; `InvalidInput` (not `Funded` or new timeout not greater); `ArithmeticOverflow` | none |
 | `extend_basket_deadline` | buyer | `NotFound`; `InvalidInput` (not `Funded` or new timeout not greater); `ArithmeticOverflow` | none |
 | `touch_ttl` | none (keeper) | `NotFound` (no escrow record) | none; extends the persistent entry TTL only |
@@ -90,6 +93,7 @@ creation so they can act later.
 | `get_release_request` | none | Returns `Option<ReleaseRequest>`; no storage write |
 | `review_period` | none | Returns the review window in seconds |
 | `get_arbiter_fee_bps` | none | Returns `0` when no fee was configured |
+| `is_arbiter_registered` | none | Returns whether the arbiter is in the external arbiter registry; no storage write |
 | `get_action_summary` | none | Caller-specific action eligibility; `NotFound` for an unknown id |
 | `get_basket_action_summary` | none | Basket-specific eligibility; no mutation |
 | `get_status` | none | `NotFound` for an unknown id; covers both record kinds |

@@ -28,6 +28,8 @@ Error codes start at `1` (`0` is reserved by the Soroban host runtime).
 | `16` | `ReleasePending` | A seller's release request is waiting out its review window, so the buyer's refund is blocked. | Escrow |
 | `17` | `InvalidState` | The current lifecycle state does not allow the operation. | Escrow, DAO Governance |
 | `18` | `TrancheIndexOutOfRange` | A per-tranche operation addressed an index outside the schedule's tranche table. | Vesting |
+| `19` | `ArbiterNotRegistered` | The selected arbiter is not in the external arbiter registry. | Escrow |
+| `20` | `ArbiterAlreadyRegistered` | The arbiter is already present in the external arbiter registry. | Escrow |
 
 ---
 
@@ -141,3 +143,9 @@ Callers should inspect the entity's current state and retry only when it enters 
 
 ### `ForgeError::TrancheIndexOutOfRange` (18)
 Emitted by `claim_tranche` and `claimable_tranche` when `tranche_index` is greater than or equal to the number of tranches in the cliffed tranche schedule. Inspect `get_tranche_vesting_schedule(schedule_id).tranches.len()` and retry with a zero-based index in range.
+
+### `ForgeError::ArbiterNotRegistered` (19)
+Emitted by Escrow `create_escrow_with_registry` when the chosen arbiter is not in the registry (never registered or since removed), and by `remove_arbiter` for an unregistered address. Choose a registered arbiter or ask the arbiter to call `register_arbiter`. Escrows that already selected an arbiter are unaffected by later removal.
+
+### `ForgeError::ArbiterAlreadyRegistered` (20)
+Emitted by Escrow `register_arbiter` when the arbiter is already registered. No action is needed.
