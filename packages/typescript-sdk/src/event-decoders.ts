@@ -30,6 +30,7 @@ export interface ForgeAbiTypeMap {
   u32: number;
   u64: bigint;
   /** `Option<u64>`: `None` is encoded as `Void` and decodes to `null`. */
+  "option<u32>": number | null;
   "option<u64>": bigint | null;
   /** `Option<Address>`: `None` is encoded as `Void` and decodes to `null`. */
   "option<address>": string | null;
@@ -488,6 +489,10 @@ export const DAO_EVENT_SPECS = {
     topics: 1,
     fields: { proposal_id: "u64", guardian: "address" },
   },
+  SupermajorityThresholdUpdated: {
+    topics: 0,
+    fields: { threshold_bps: "option<u32>" },
+  },
   Undelegated: {
     topics: 1,
     fields: { from: "address" },
@@ -612,6 +617,7 @@ export type ForgeEventDecodeResult = EventDecodeResult<ForgeContractEvent>;
 const SCVAL_KINDS: Record<ForgeAbiType, ReadonlyArray<string>> = {
   u32: ["scvU32"],
   u64: ["scvU64"],
+  "option<u32>": ["scvU32", "scvVoid"],
   "option<u64>": ["scvU64", "scvVoid"],
   "option<address>": ["scvAddress", "scvVoid"],
   i128: ["scvI128"],

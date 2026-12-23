@@ -500,6 +500,19 @@ pub trait SorobanForgeDaoGovernance {
         env: Env,
         proposal_id: u64,
     ) -> Result<u64, soroban_forge_shared_utils::ForgeError>;
+
+    /// Configure or clear an optional supermajority approval threshold in basis points (5000..=10000).
+    ///
+    /// Requires governance authorization. `None` restores simple majority approval.
+    fn set_supermajority_threshold(
+        env: Env,
+        threshold_bps: Option<u32>,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    /// Read the currently configured supermajority threshold in basis points, if set.
+    fn get_supermajority_threshold(
+        env: Env,
+    ) -> Result<Option<u32>, soroban_forge_shared_utils::ForgeError>;
 }
 
 /// Authenticated governance policy controlling proposal lifecycle rules.
@@ -779,6 +792,10 @@ enum DataKey {
     Guardian,
     /// Append-only per-voter history (persistent storage).
     VoterProposals(Address),
+    /// Optional supermajority approval threshold in basis points (5000..=10000).
+    SupermajorityBps,
+    /// Snapshotted supermajority approval threshold in basis points for proposal `u64`.
+    ProposalSupermajorityBps(u64),
 }
 
 /// Maximum number of ids returned by `proposals_for_voter` in one call.
@@ -984,6 +1001,15 @@ impl DaoGovernance {
         env.storage().persistent().set(&delay_key, &delay);
         bump_entry(&env, &delay_key);
         bump_instance(&env);
+        if let Some(supermajority_bps) = env
+            .storage()
+            .instance()
+            .get::<DataKey, u32>(&DataKey::SupermajorityBps)
+        {
+            let sm_key = DataKey::ProposalSupermajorityBps(proposal_id);
+            env.storage().persistent().set(&sm_key, &supermajority_bps);
+            bump_entry(&env, &sm_key);
+        }
 
         env.storage().instance().set(
             &DataKey::ProposalSnapshot(proposal_id),
@@ -1305,7 +1331,33 @@ impl DaoGovernance {
                     .for_votes
                     .checked_add(proposal.against_votes)
                     .ok_or(ForgeError::ArithmeticOverflow)?;
-                let meets_majority = proposal.for_votes > proposal.against_votes;
+                // Fixed when the proposal was created, so changing the setting
+                // never moves the bar for a vote already under way.
+                let supermajority_bps: Option<u32> = env
+                    .storage()
+                    .persistent()
+                    .get(&DataKey::ProposalSupermajorityBps(proposal_id));
+                let meets_majority = match supermajority_bps {
+                    None => proposal.for_votes > proposal.against_votes,
+                    Some(bps) => {
+                        if !(5_000..=10_000).contains(&bps) {
+                            return Err(ForgeError::InvalidInput);
+                        }
+                        // A tie never passes, even at a 5000 bps threshold.
+                        if proposal.for_votes <= proposal.against_votes {
+                            false
+                        } else {
+                            let lhs = proposal
+                                .for_votes
+                                .checked_mul(10_000)
+                                .ok_or(ForgeError::ArithmeticOverflow)?;
+                            let rhs = total_votes
+                                .checked_mul(i128::from(bps))
+                                .ok_or(ForgeError::ArithmeticOverflow)?;
+                            lhs >= rhs
+                        }
+                    }
+                };
                 let meets_participation = total_votes >= policy.min_participation;
                 let meets_quorum = if policy.quorum_bps > 0 {
                     let for_scaled = proposal
@@ -2311,6 +2363,41 @@ impl DaoGovernance {
             .unwrap_or(0))
     }
 
+    /// Configure or clear an optional supermajority approval threshold in basis points (5000..=10000).
+    pub fn set_supermajority_threshold(
+        env: Env,
+        threshold_bps: Option<u32>,
+    ) -> Result<(), ForgeError> {
+        let governance: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Governance)
+            .unwrap_or_else(|| env.current_contract_address());
+        governance.require_auth();
+
+        if let Some(bps) = threshold_bps {
+            if !(5_000..=10_000).contains(&bps) {
+                return Err(ForgeError::InvalidInput);
+            }
+            env.storage()
+                .instance()
+                .set(&DataKey::SupermajorityBps, &bps);
+        } else {
+            env.storage().instance().remove(&DataKey::SupermajorityBps);
+        }
+
+        events::supermajority_threshold_updated(&env, threshold_bps);
+        Ok(())
+    }
+
+    /// Read the currently configured supermajority threshold in basis points, if set.
+    pub fn get_supermajority_threshold(env: Env) -> Result<Option<u32>, ForgeError> {
+        Ok(env
+            .storage()
+            .instance()
+            .get::<DataKey, u32>(&DataKey::SupermajorityBps))
+    }
+
     /// Configure a custom governance address authorized to update policies.
     pub fn set_governance_address(env: Env, governance: Address) -> Result<(), ForgeError> {
         let current: Address = env
@@ -2581,6 +2668,15 @@ mod events {
             voting_period,
         }
         .publish(env);
+    }
+
+    #[contractevent]
+    pub struct SupermajorityThresholdUpdated {
+        pub threshold_bps: Option<u32>,
+    }
+
+    pub fn supermajority_threshold_updated(env: &Env, threshold_bps: Option<u32>) {
+        SupermajorityThresholdUpdated { threshold_bps }.publish(env);
     }
 }
 
@@ -6697,6 +6793,159 @@ mod tests {
             BondState::Forfeited
         );
         assert_eq!(tc.balance(&accounts.deployer), BOND);
+    }
+
+    #[test]
+    fn supermajority_threshold_bounds_and_policy_isolation() {
+        let (_env, _token, _token_client, _contract_id, client, _accounts, _target_id) =
+            fresh_bond!();
+
+        assert_eq!(client.get_supermajority_threshold(), None);
+
+        assert_eq!(
+            client
+                .try_set_supermajority_threshold(&Some(4_999))
+                .unwrap_err()
+                .unwrap(),
+            ForgeError::InvalidInput
+        );
+        assert_eq!(
+            client
+                .try_set_supermajority_threshold(&Some(10_001))
+                .unwrap_err()
+                .unwrap(),
+            ForgeError::InvalidInput
+        );
+
+        let before_policy = client.get_governance_policy();
+        client.set_supermajority_threshold(&Some(6_000));
+        assert_eq!(client.get_supermajority_threshold(), Some(6_000));
+        assert_eq!(client.get_governance_policy(), before_policy);
+
+        client.set_supermajority_threshold(&None);
+        assert_eq!(client.get_supermajority_threshold(), None);
+        assert_eq!(client.get_governance_policy(), before_policy);
+    }
+
+    #[test]
+    fn supermajority_threshold_rejects_ties_and_never_changes_open_votes() {
+        let (env, token, _token_client, _contract_id, client, accounts, target_id) = fresh_bond!();
+        let token_sac = soroban_sdk::token::StellarAssetClient::new(&env, &token);
+        let propose = || {
+            client.propose(
+                &accounts.user1,
+                &target_id,
+                &payload(&env),
+                &DURATION,
+                &soroban_sdk::Vec::new(&env),
+                &None,
+            )
+        };
+        let vote = |id: u64, support: bool, weight: i128| {
+            let voter = Address::generate(&env);
+            token_sac.mint(&voter, &weight);
+            client.vote(&id, &voter, &support);
+        };
+
+        // Opened with no threshold: stays on a simple majority.
+        let before = propose();
+        client.set_supermajority_threshold(&Some(5_000));
+        let tied = propose();
+        client.set_supermajority_threshold(&Some(9_000));
+        vote(before, true, 51);
+        vote(before, false, 49);
+        vote(tied, true, 50);
+        vote(tied, false, 50);
+
+        env.ledger().set_timestamp(START + DURATION);
+        client.execute(&before);
+        client.execute(&tied);
+        assert_eq!(client.get_proposal(&before).state, ProposalState::Succeeded);
+        assert_eq!(client.get_proposal(&tied).state, ProposalState::Defeated);
+    }
+
+    #[test]
+    fn supermajority_threshold_exact_and_just_below_and_default() {
+        let (env, token, _token_client, _contract_id, client, accounts, target_id) = fresh_bond!();
+        let deps = soroban_sdk::Vec::new(&env);
+        let token_sac = soroban_sdk::token::StellarAssetClient::new(&env, &token);
+
+        // Default (None): simple strict majority (> 50%) passes
+        let v_def_for = soroban_sdk::Address::generate(&env);
+        let v_def_against = soroban_sdk::Address::generate(&env);
+        token_sac.mint(&v_def_for, &501);
+        token_sac.mint(&v_def_against, &499);
+
+        let p_default = client.propose(
+            &accounts.user1,
+            &target_id,
+            &payload(&env),
+            &DURATION,
+            &deps,
+            &None,
+        );
+        client.vote(&p_default, &v_def_for, &true);
+        client.vote(&p_default, &v_def_against, &false);
+
+        env.ledger()
+            .set_timestamp(env.ledger().timestamp() + DURATION + 1);
+        client.execute(&p_default);
+        assert_eq!(
+            client.get_proposal(&p_default).state,
+            ProposalState::Succeeded
+        );
+
+        client.set_supermajority_threshold(&Some(6_000));
+        assert_eq!(client.get_supermajority_threshold(), Some(6_000));
+
+        // Exactly at 60.00% (600 for vs 400 against -> 600/1000 = 60%)
+        let v_for = soroban_sdk::Address::generate(&env);
+        let v_against = soroban_sdk::Address::generate(&env);
+        token_sac.mint(&v_for, &600);
+        token_sac.mint(&v_against, &400);
+        let p_exact = client.propose(
+            &accounts.user1,
+            &target_id,
+            &payload(&env),
+            &DURATION,
+            &deps,
+            &None,
+        );
+        client.vote(&p_exact, &v_for, &true);
+        client.vote(&p_exact, &v_against, &false);
+
+        let prop_exact_before = client.get_proposal(&p_exact);
+        assert_eq!(prop_exact_before.for_votes, 600);
+        assert_eq!(prop_exact_before.against_votes, 400);
+
+        env.ledger()
+            .set_timestamp(env.ledger().timestamp() + DURATION + 1);
+        client.execute(&p_exact);
+        assert_eq!(
+            client.get_proposal(&p_exact).state,
+            ProposalState::Succeeded
+        );
+
+        // Just below 60.00% (599 for vs 401 against -> 59.9% < 60.0%)
+        let v_for_low = soroban_sdk::Address::generate(&env);
+        let v_against_high = soroban_sdk::Address::generate(&env);
+        token_sac.mint(&v_for_low, &599);
+        token_sac.mint(&v_against_high, &401);
+        let p_below = client.propose(
+            &accounts.user1,
+            &target_id,
+            &payload(&env),
+            &DURATION,
+            &deps,
+            &None,
+        );
+        client.vote(&p_below, &v_for_low, &true);
+        client.vote(&p_below, &v_against_high, &false);
+
+        env.ledger()
+            .set_timestamp(env.ledger().timestamp() + DURATION + 1);
+        client.execute(&p_below);
+        assert_eq!(client.get_proposal(&p_below).state, ProposalState::Defeated);
     }
 }
 
