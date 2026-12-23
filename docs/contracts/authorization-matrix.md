@@ -227,7 +227,7 @@ The proposal bond is the only token custody in this contract.
 | --- | --- | --- | --- |
 | `initialize` | none (first caller fixes the governance token) | `AlreadyInitialized` | none |
 | `configure_bond` | none (first caller fixes token, amount, and treasury) | `AlreadyInitialized`; `InvalidInput` (non-positive bond) | none |
-| `set_governance_address` | current governance address (the contract itself until one is set) | host authorization failure for anyone else; returns no `ForgeError` of its own and never `NotInitialized`, since governance defaults to the contract address | none |
+| `set_governance_address` | current governance address (the contract itself until one is set) | host authorization failure for anyone else; returns no `ForgeError` of its own and never `NotInitialized`, since governance defaults to the contract address | none; stores a pending address that must call `accept_governance_address` |
 | `set_governance_policy` | governance address (the contract itself until one is set) | `InvalidInput` (quorum above 10 000 bps, negative minimum participation, zero voting period); authorization failure | none; applies to proposals created afterwards |
 | `set_guardian` | governance address (the contract itself until one is set) | `Unauthorized` (host authorization failure for non-governance callers) | none; `None` clears the configured guardian |
 | `veto_proposal` | guardian address | `Unauthorized` (no guardian configured); `InvalidInput` (proposal not `Succeeded`); `ArithmeticOverflow`; `TokenTransferFailed` | contract -> treasury if a posted bond exists; moves proposal to `Vetoed` |
@@ -249,6 +249,8 @@ The proposal bond is the only token custody in this contract.
 | `cancel_proposal` | original proposer only | `NotFound`; `Unauthorized` (not the proposer); `InvalidInput` (not `Active`); `TokenTransferFailed` | contract → proposer, bond refunded before the state write |
 | `touch_ttl` | none (keeper) | `NotFound` (no proposal record) | none; extends the persistent entry TTL only |
 | `expire_proposal` | none (permissionless after the grace period) | `NotFound`; `InvalidInput` (not `Succeeded`, unlimited grace period, or grace period still running); `TokenTransferFailed`; `ArithmeticOverflow` | contract → treasury, the forfeited bond |
+| `accept_governance_address` | the proposed governance address | `NotFound` (no pending change); `Unauthorized` (not the proposed address) | none |
+| `cancel_governance_address_change` | current governance address (the contract itself until one is set) | `NotFound` (no pending change); authorization failure | none |
 
 ### Read-only queries
 
@@ -281,6 +283,8 @@ The proposal bond is the only token custody in this contract.
 | `get_voting_power` | none | Own balance plus weight delegated in transitively; `0` for an account that has delegated away or before initialization |
 | `get_active_proposal_count` | none | No errors |
 | `proposals_for_voter` | none | Ids in first-vote order, at most 100 per page; empty for a voter with no votes |
+| `get_pending_governance_address` | none | Proposed governance address, or `None` |
+| `get_proposals_by_proposer` | none | `InvalidInput` (limit of zero or above 50); ids in creation order |
 
 ## Subscription Payments
 
@@ -374,6 +378,7 @@ settlement. One payer signature covers every nested token transfer in a batch.
 | `remove_exempt_seller` | collection | host authorization failure only; returns no `ForgeError` (removing an unlisted seller is not `NotFound`) | none |
 | `set_exempt_sellers` | collection | host authorization failure only; returns no `ForgeError` (an empty list is not `InvalidInput`; it clears the set) | none; replaces the whole set |
 | `set_settlement_tokens` | collection | host authorization failure only; returns no `ForgeError` (an empty list is not `InvalidInput`; it clears the allowlist) | none |
+| `set_royalty_expiry` | collection | host authorization failure only; returns no `ForgeError` (a past timestamp is not `InvalidInput`; it ends royalties at once) | none; `None` clears the expiry |
 
 ### Read-only queries
 
@@ -401,6 +406,7 @@ settlement. One payer signature covers every nested token transfer in a batch.
 | `get_collections_for_recipient` | none | Alias of `get_recipient_collections` |
 | `get_settlement_tokens` | none | Returns an empty list when any token is allowed |
 | `get_max_royalty_recipients` | none | Constant cap on recipients per split (`5`) |
+| `get_royalty_expiry` | none | Ledger timestamp from which sales pay no royalty, or `None` |
 
 ## Token transfer authority summary
 

@@ -571,6 +571,12 @@ export interface Client {
   get_exempt_sellers: ({collection}: {collection: string}, options?: MethodOptions) => Promise<AssembledTransaction<Array<string>>>
 
   /**
+   * Construct and simulate a get_royalty_expiry transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Read the collection's optional royalty expiry timestamp.
+   */
+  get_royalty_expiry: ({collection}: {collection: string}, options?: MethodOptions) => Promise<AssembledTransaction<Option<u64>>>
+
+  /**
    * Construct and simulate a get_royalty_splits transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Read the full recipient split for `collection` (read-only view).
    *
@@ -592,6 +598,16 @@ export interface Client {
    * Construct and simulate a set_exempt_sellers transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   set_exempt_sellers: ({collection, sellers}: {collection: string, sellers: Array<string>}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
+   * Construct and simulate a set_royalty_expiry transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Set or clear the collection's royalty expiry timestamp.
+   *
+   * Royalties apply only while the ledger timestamp is less than
+   * `expires_at`. Passing `None` clears the expiry. Requires the
+   * collection's authorization.
+   */
+  set_royalty_expiry: ({collection, expires_at}: {collection: string, expires_at: Option<u64>}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a set_royalty_splits transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -794,6 +810,7 @@ export class Client extends ContractClient {
         "AAAAAAAAAAAAAAAZZ2V0X3JlY2lwaWVudF9jb2xsZWN0aW9ucwAAAAAAAAMAAAAAAAAACXJlY2lwaWVudAAAAAAAABMAAAAAAAAABm9mZnNldAAAAAAABAAAAAAAAAAFbGltaXQAAAAAAAAEAAAAAQAAA+kAAAPqAAAAEwAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAH1SZWFkIHRoZSBsaWZldGltZSByb3lhbHR5IGVhcm5pbmdzIGZvciBgcmVjaXBpZW50YCBpbiBgdG9rZW5gCihyZWFkLW9ubHkgdmlldykuIFJldHVybnMgemVybyBiZWZvcmUgYW55IHBheW91dCBpbiB0aGF0IHRva2VuLgAAAAAAABZnZXRfcmVjaXBpZW50X2Vhcm5pbmdzAAAAAAACAAAAAAAAAAlyZWNpcGllbnQAAAAAAAATAAAAAAAAAAV0b2tlbgAAAAAAABMAAAABAAAACw==",
         "AAAAAAAAAEhSZWFkIHRoZSBzdG9yZWQgcm95YWx0eSBjb25maWd1cmF0aW9uIGZvciBgY29sbGVjdGlvbmAgKHJlYWQtb25seSB2aWV3KS4AAAALZ2V0X3JveWFsdHkAAAAAAQAAAAAAAAAKY29sbGVjdGlvbgAAAAAAEwAAAAEAAAPpAAAH0AAAAAdSb3lhbHR5AAAAB9AAAAAKRm9yZ2VFcnJvcgAA",
+        "AAAAAAAAADhSZWFkIHRoZSBjb2xsZWN0aW9uJ3Mgb3B0aW9uYWwgcm95YWx0eSBleHBpcnkgdGltZXN0YW1wLgAAABJnZXRfcm95YWx0eV9leHBpcnkAAAAAAAEAAAAAAAAACmNvbGxlY3Rpb24AAAAAABMAAAABAAAD6AAAAAY=",
         "AAAAAAAAAQxSZWFkIHRoZSBmdWxsIHJlY2lwaWVudCBzcGxpdCBmb3IgYGNvbGxlY3Rpb25gIChyZWFkLW9ubHkgdmlldykuCgpVc2VzIHRoZSBzYW1lIHNwbGl0IHJlc29sdXRpb24gYXMgc2V0dGxlbWVudDogYERhdGFLZXk6OlNwbGl0c2Agd2hlbgpwcmVzZW50LCBvdGhlcndpc2UgdGhlIGxlZ2FjeSBzaW5nbGUtcmVjaXBpZW50IGBEYXRhS2V5OjpSb3lhbHR5YApyZWNvcmQgYXMgYSBvbmUtaXRlbSBsaXN0LiBQZXJmb3JtcyBubyBzdG9yYWdlIHdyaXRlcyBvciBUVEwgYnVtcHMuAAAAEmdldF9yb3lhbHR5X3NwbGl0cwAAAAAAAQAAAAAAAAAKY29sbGVjdGlvbgAAAAAAEwAAAAEAAAPpAAAD6gAAB9AAAAAMUm95YWx0eVNoYXJlAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAAIFSZWFkIHRoZSBjb25maWd1cmVkIHByaWNlLWJyYWNrZXQgcm95YWx0eSB0aWVycyBmb3IgYGNvbGxlY3Rpb25gCihyZWFkLW9ubHkgdmlldykuIFJldHVybnMgYW4gZW1wdHkgdmVjdG9yIHdoZW4gbm8gdGllcnMgYXJlIHNldC4AAAAAAAARZ2V0X3JveWFsdHlfdGllcnMAAAAAAAABAAAAAAAAAApjb2xsZWN0aW9uAAAAAAATAAAAAQAAA+oAAAPtAAAAAgAAAAsAAAAE",
         "AAAAAAAAAIBSZWFkIHRoZSBjdW11bGF0aXZlIHNldHRsZW1lbnQgdG90YWxzIGZvciBgY29sbGVjdGlvbmAgKHJlYWQtb25seQp2aWV3KS4gYE5vdEZvdW5kYCB1bnRpbCB0aGUgY29sbGVjdGlvbiBzZXR0bGVzIGl0cyBmaXJzdCBzYWxlLgAAABZnZXRfc2V0dGxlbWVudF9zdW1tYXJ5AAAAAAABAAAAAAAAAApjb2xsZWN0aW9uAAAAAAATAAAAAQAAA+kAAAfQAAAAEVNldHRsZW1lbnRTdW1tYXJ5AAAAAAAH0AAAAApGb3JnZUVycm9yAAA=",
@@ -810,6 +827,7 @@ export class Client extends ContractClient {
         "AAAAAAAAAAAAAAAQc2V0X21pbmltdW1fc2FsZQAAAAIAAAAAAAAACmNvbGxlY3Rpb24AAAAAABMAAAAAAAAAB21pbmltdW0AAAAACwAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAAAAAAAXc2V0X21pbmltdW1fc2FsZV9hbW91bnQAAAAAAgAAAAAAAAAKY29sbGVjdGlvbgAAAAAAEwAAAAAAAAAHbWluaW11bQAAAAALAAAAAQAAA+kAAAACAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAAP1SZWdpc3RlciBvciB1cGRhdGUgYSByb3lhbHR5IGNvbmZpZ3VyYXRpb24gZm9yIGBjb2xsZWN0aW9uYC4KClJlcXVpcmVzIHRoZSBjb2xsZWN0aW9uJ3MgYXV0aG9yaXphdGlvbiBhbmQgYGJwcyA8PSAxMF8wMDBgCigxMDAlKS4gUmUtcmVnaXN0cmF0aW9uIHVwZGF0ZXMgdGhlIGV4aXN0aW5nIGNvbmZpZ3VyYXRpb24gaW4gcGxhY2UuCkFueSBwZW5kaW5nIHJlY2lwaWVudCByb3RhdGlvbiBmb3IgdGhpcyBjb2xsZWN0aW9uIGlzIGNsZWFyZWQuAAAAAAAAC3NldF9yb3lhbHR5AAAAAAMAAAAAAAAACmNvbGxlY3Rpb24AAAAAABMAAAAAAAAACXJlY2lwaWVudAAAAAAAABMAAAAAAAAAA2JwcwAAAAAEAAAAAQAAA+kAAAACAAAH0AAAAApGb3JnZUVycm9yAAA=",
+        "AAAAAAAAAM5TZXQgb3IgY2xlYXIgdGhlIGNvbGxlY3Rpb24ncyByb3lhbHR5IGV4cGlyeSB0aW1lc3RhbXAuCgpSb3lhbHRpZXMgYXBwbHkgb25seSB3aGlsZSB0aGUgbGVkZ2VyIHRpbWVzdGFtcCBpcyBsZXNzIHRoYW4KYGV4cGlyZXNfYXRgLiBQYXNzaW5nIGBOb25lYCBjbGVhcnMgdGhlIGV4cGlyeS4gUmVxdWlyZXMgdGhlCmNvbGxlY3Rpb24ncyBhdXRob3JpemF0aW9uLgAAAAAAEnNldF9yb3lhbHR5X2V4cGlyeQAAAAAAAgAAAAAAAAAKY29sbGVjdGlvbgAAAAAAEwAAAAAAAAAKZXhwaXJlc19hdAAAAAAD6AAAAAYAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAAIlSZXBsYWNlIGEgY29sbGVjdGlvbidzIHNwbGl0IGF0b21pY2FsbHkuIFplcm8tcmF0ZSByZWNpcGllbnRzIGFyZSB2YWxpZC4KQW55IHBlbmRpbmcgcmVjaXBpZW50IHJvdGF0aW9ucyBmb3IgdGhpcyBjb2xsZWN0aW9uIGFyZSBjbGVhcmVkLgAAAAAAABJzZXRfcm95YWx0eV9zcGxpdHMAAAAAAAIAAAAAAAAACmNvbGxlY3Rpb24AAAAAABMAAAAAAAAACnJlY2lwaWVudHMAAAAAA+oAAAfQAAAADFJveWFsdHlTaGFyZQAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAbNTZXQgb3IgY2xlYXIgcHJpY2UtYnJhY2tldCByb3lhbHR5IHRpZXJzIGAobWluX2Ftb3VudCwgYnBzKWAgZm9yCmBjb2xsZWN0aW9uYC4KClJlcXVpcmVzIHRoZSBjb2xsZWN0aW9uJ3MgYXV0aG9yaXphdGlvbi4gUGFzc2luZyBhbiBlbXB0eSB2ZWN0b3IgY2xlYXJzCmFueSBzdG9yZWQgdGllcnMgYW5kIHJlc3RvcmVzIGZsYXQtcmF0ZSBiZWhhdmlvci4gQSBub24tZW1wdHkgdGFibGUKbXVzdCBzdGFydCBhdCBtaW5pbXVtIHNhbGUgYW1vdW50IGAxYCwgaGF2ZSBzdHJpY3RseSBpbmNyZWFzaW5nIG1pbmltdW0KYW1vdW50cywgaGF2ZSBlYWNoIGBicHMgPD0gMTBfMDAwYCAoYW5kIHdpdGhpbiB0aGUgY29sbGVjdGlvbidzCmNvbmZpZ3VyZWQgbWF4IHJveWFsdHkgY2FwKSwgYW5kIGNvbnRhaW4gYXQgbW9zdCBbYE1BWF9ST1lBTFRZX1RJRVJTYF0KZW50cmllcy4AAAAAEXNldF9yb3lhbHR5X3RpZXJzAAAAAAAAAgAAAAAAAAAKY29sbGVjdGlvbgAAAAAAEwAAAAAAAAAFdGllcnMAAAAAAAPqAAAD7QAAAAIAAAALAAAABAAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAIFSZXBsYWNlIGEgY29sbGVjdGlvbidzIHNldHRsZW1lbnQgdG9rZW4gYWxsb3dsaXN0LiBBbiBlbXB0eSBsaXN0CmNsZWFycyB0aGUgcmVzdHJpY3Rpb24uIFJlcXVpcmVzIHRoZSBjb2xsZWN0aW9uJ3MgYXV0aG9yaXphdGlvbi4AAAAAAAAVc2V0X3NldHRsZW1lbnRfdG9rZW5zAAAAAAAAAgAAAAAAAAAKY29sbGVjdGlvbgAAAAAAEwAAAAAAAAAGdG9rZW5zAAAAAAPqAAAAEwAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
@@ -845,9 +863,11 @@ export class Client extends ContractClient {
         get_royalty_tiers: this.txFromJSON<Array<readonly [i128, u32]>>,
         set_royalty_tiers: this.txFromJSON<Result<void>>,
         get_exempt_sellers: this.txFromJSON<Array<string>>,
+        get_royalty_expiry: this.txFromJSON<Option<u64>>,
         get_royalty_splits: this.txFromJSON<Result<Array<RoyaltyShare>>>,
         preview_settlement: this.txFromJSON<Result<SettlementPreview>>,
         set_exempt_sellers: this.txFromJSON<Result<void>>,
+        set_royalty_expiry: this.txFromJSON<Result<void>>,
         set_royalty_splits: this.txFromJSON<Result<void>>,
         clear_royalty_tiers: this.txFromJSON<Result<void>>,
         get_max_royalty_cap: this.txFromJSON<u32>,

@@ -19,6 +19,25 @@
       ]
     },
     {
+      "name": "accept_governance_address",
+      "inputs": [
+        {
+          "name": "governance",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "cancel_governance_address_change",
+      "inputs": [],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
       "name": "cancel_proposal",
       "inputs": [
         {
@@ -178,6 +197,13 @@
       ]
     },
     {
+      "name": "get_pending_governance_address",
+      "inputs": [],
+      "outputs": [
+        "option<address>"
+      ]
+    },
+    {
       "name": "get_proposal",
       "inputs": [
         {
@@ -278,6 +304,26 @@
       ],
       "outputs": [
         "result<vec<udt:ProposalLookupResult>,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "get_proposals_by_proposer",
+      "inputs": [
+        {
+          "name": "proposer",
+          "type": "address"
+        },
+        {
+          "name": "cursor",
+          "type": "u64"
+        },
+        {
+          "name": "limit",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        "result<udt:ProposalIdsPage,udt:ForgeError>"
       ]
     },
     {
@@ -814,6 +860,48 @@
       ]
     },
     {
+      "name": "GovernanceChangeAccepted",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "previous",
+          "type": "address"
+        },
+        {
+          "name": "current",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "name": "GovernanceChangeCancelled",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "current",
+          "type": "address"
+        },
+        {
+          "name": "cancelled",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "name": "GovernanceChangeProposed",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "current",
+          "type": "address"
+        },
+        {
+          "name": "proposed",
+          "type": "address"
+        }
+      ]
+    },
+    {
       "name": "GuardianUpdated",
       "dataFormat": "scSpecEventDataFormatMap",
       "params": [
@@ -1188,6 +1276,20 @@
         {
           "name": "voting_ends",
           "type": "u64"
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "ProposalIdsPage",
+      "fields": [
+        {
+          "name": "next_cursor",
+          "type": "option<u64>"
+        },
+        {
+          "name": "proposal_ids",
+          "type": "vec<u64>"
         }
       ]
     },

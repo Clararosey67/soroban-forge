@@ -482,6 +482,18 @@ export const DAO_EVENT_SPECS = {
       voting_period: "u64",
     },
   },
+  GovernanceChangeAccepted: {
+    topics: 1,
+    fields: { previous: "address", current: "address" },
+  },
+  GovernanceChangeCancelled: {
+    topics: 1,
+    fields: { current: "address", cancelled: "address" },
+  },
+  GovernanceChangeProposed: {
+    topics: 1,
+    fields: { current: "address", proposed: "address" },
+  },
   Proposed: {
     topics: 1,
     fields: { proposal_id: "u64", data: "udt:Proposal" },

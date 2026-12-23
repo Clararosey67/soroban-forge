@@ -258,6 +258,18 @@
       ]
     },
     {
+      "name": "get_royalty_expiry",
+      "inputs": [
+        {
+          "name": "collection",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "option<u64>"
+      ]
+    },
+    {
       "name": "get_royalty_splits",
       "inputs": [
         {
@@ -499,6 +511,22 @@
         {
           "name": "bps",
           "type": "u32"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "set_royalty_expiry",
+      "inputs": [
+        {
+          "name": "collection",
+          "type": "address"
+        },
+        {
+          "name": "expires_at",
+          "type": "option<u64>"
         }
       ],
       "outputs": [

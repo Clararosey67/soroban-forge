@@ -751,6 +751,7 @@ fn set_governance_policy_rejects_unauthorized_callers() {
 
     // Set an explicit governance address
     client.set_governance_address(&accounts.deployer);
+    client.accept_governance_address(&accounts.deployer);
 
     // Outsider tries to call set_governance_policy
     let outsider = &accounts.user1;
@@ -775,6 +776,7 @@ fn set_governance_policy_accepts_authorized_governance() {
     // Set explicit governance address
     let governance = &accounts.deployer;
     client.set_governance_address(governance);
+    client.accept_governance_address(governance);
 
     env.mock_auths(&[MockAuth {
         address: governance,
@@ -913,6 +915,7 @@ fn governance_config_auth_trees_require_current_governance() {
     let (env, _token, _tc, contract_id, client, accounts, _target_id) = setup!();
     let governance = &accounts.deployer;
     client.set_governance_address(governance);
+    client.accept_governance_address(governance);
 
     client.set_governance_policy(&6_000, &100, &DURATION);
     let policy_auths = env.auths();
