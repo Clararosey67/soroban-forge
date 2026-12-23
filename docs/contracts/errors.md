@@ -30,6 +30,8 @@ Error codes start at `1` (`0` is reserved by the Soroban host runtime).
 | `18` | `TrancheIndexOutOfRange` | A per-tranche operation addressed an index outside the schedule's tranche table. | Vesting |
 | `19` | `ArbiterNotRegistered` | The selected arbiter is not in the external arbiter registry. | Escrow |
 | `20` | `ArbiterAlreadyRegistered` | The arbiter is already present in the external arbiter registry. | Escrow |
+| `21` | `InsufficientProposerPower` | Proposer lacks the configured minimum effective voting power. | DAO Governance |
+| `22` | `ProposalExpired` | A succeeded proposal was not executed within its grace period. | DAO Governance |
 
 ---
 
@@ -149,3 +151,9 @@ Emitted by Escrow `create_escrow_with_registry` when the chosen arbiter is not i
 
 ### `ForgeError::ArbiterAlreadyRegistered` (20)
 Emitted by Escrow `register_arbiter` when the arbiter is already registered. No action is needed.
+
+### `ForgeError::InsufficientProposerPower` (21)
+Emitted by `propose` and `propose_with_delay` when the proposer's effective voting power, including delegated weight, is below `get_min_proposer_voting_power()`. The threshold defaults to zero, which disables the check.
+
+### `ForgeError::ProposalExpired` (22)
+Emitted by `execute` when a succeeded proposal's execution grace period has passed. The rejected call changes nothing; anyone can then call `expire_proposal` to mark the proposal `Expired` and forfeit its bond to the treasury.

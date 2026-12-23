@@ -15,49 +15,49 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 
 - **Args**: `collection`: `address`, `current`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `add_exempt_seller`
 
 - **Args**: `collection`: `address`, `seller`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `cancel_recipient_rotation`
 
 - **Args**: `collection`: `address`, `current`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `clear_royalty_tiers`
 
 - **Args**: `collection`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `distribute`
 
 - **Args**: `collection`: `address`, `token`: `address`, `payer`: `address`, `seller`: `address`, `amount`: `i128`
 - **Returns**: `result<i128,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_collection_config`
 
 - **Args**: `collection`: `address`
 - **Returns**: `result<udt:CollectionConfig,udt:ForgeError>`
-- **Errors**: `CollectionConfig`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `CollectionConfig`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_collections_for_recipient`
 
 - **Args**: `recipient`: `address`, `offset`: `u32`, `limit`: `u32`
 - **Returns**: `result<vec<address>,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_configured_collections`
 
 - **Args**: `cursor`: `u32`, `limit`: `u32`
 - **Returns**: `result<udt:CollectionPage,udt:ForgeError>`
-- **Errors**: `CollectionPage`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `CollectionPage`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_exempt_sellers`
 
@@ -99,7 +99,7 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 
 - **Args**: `recipient`: `address`, `offset`: `u32`, `limit`: `u32`
 - **Returns**: `result<vec<address>,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_recipient_earnings`
 
@@ -111,13 +111,13 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 
 - **Args**: `collection`: `address`
 - **Returns**: `result<udt:Royalty,udt:ForgeError>`
-- **Errors**: `Royalty`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `Royalty`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_royalty_splits`
 
 - **Args**: `collection`: `address`
 - **Returns**: `result<vec<udt:RoyaltyShare>,udt:ForgeError>`
-- **Errors**: `RoyaltyShare`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `RoyaltyShare`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_royalty_tiers`
 
@@ -129,13 +129,13 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 
 - **Args**: `collection`: `address`
 - **Returns**: `result<udt:SettlementSummary,udt:ForgeError>`
-- **Errors**: `SettlementSummary`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `SettlementSummary`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_settlement_summary_for_token`
 
 - **Args**: `collection`: `address`, `token`: `address`
 - **Returns**: `result<udt:TokenSettlementSummary,udt:ForgeError>`
-- **Errors**: `TokenSettlementSummary`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `TokenSettlementSummary`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `get_settlement_tokens`
 
@@ -153,103 +153,103 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 
 - **Args**: `collection`: `address`, `amount`: `i128`
 - **Returns**: `result<udt:SettlementPreview,udt:ForgeError>`
-- **Errors**: `SettlementPreview`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `SettlementPreview`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `propose_recipient_rotation`
 
 - **Args**: `collection`: `address`, `current`: `address`, `new_recipient`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `quote_sale`
 
 - **Args**: `collection`: `address`, `amount`: `i128`
 - **Returns**: `result<udt:SaleQuote,udt:ForgeError>`
-- **Errors**: `SaleQuote`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `SaleQuote`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `quote_sales`
 
 - **Args**: `collection`: `address`, `sales`: `vec<tuple<address,i128>>`
 - **Returns**: `result<udt:BatchQuote,udt:ForgeError>`
-- **Errors**: `BatchQuote`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `BatchQuote`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `remove_exempt_seller`
 
 - **Args**: `collection`: `address`, `seller`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_exempt_sellers`
 
 - **Args**: `collection`: `address`, `sellers`: `vec<address>`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_max_royalty_cap`
 
 - **Args**: `collection`: `address`, `max_bps`: `u32`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_minimum_sale`
 
 - **Args**: `collection`: `address`, `minimum`: `i128`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_minimum_sale_amount`
 
 - **Args**: `collection`: `address`, `minimum`: `i128`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_royalty`
 
 - **Args**: `collection`: `address`, `recipient`: `address`, `bps`: `u32`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_royalty_splits`
 
 - **Args**: `collection`: `address`, `recipients`: `vec<udt:RoyaltyShare>`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_royalty_tiers`
 
 - **Args**: `collection`: `address`, `tiers`: `vec<tuple<i128,u32>>`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `set_settlement_tokens`
 
 - **Args**: `collection`: `address`, `tokens`: `vec<address>`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `settle_sale`
 
 - **Args**: `collection`: `address`, `token`: `address`, `payer`: `address`, `seller`: `address`, `amount`: `i128`
 - **Returns**: `result<udt:Settlement,udt:ForgeError>`
-- **Errors**: `Settlement`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `Settlement`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `settle_sales`
 
 - **Args**: `collection`: `address`, `token`: `address`, `payer`: `address`, `sales`: `vec<tuple<address,i128>>`
 - **Returns**: `result<vec<udt:Settlement>,udt:ForgeError>`
-- **Errors**: `Settlement`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `Settlement`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `touch_ttl`
 
 - **Args**: `collection`: `address`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ### `validate_royalty_splits`
 
 - **Args**: `collection`: `address`, `recipients`: `vec<udt:RoyaltyShare>`
 - **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20)
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
 ## Error codes
 
@@ -275,3 +275,5 @@ See also the [Marketplace Royalties guide](../marketplace-royalties.md) and the 
 | 18 | `TrancheIndexOutOfRange` |
 | 19 | `ArbiterNotRegistered` |
 | 20 | `ArbiterAlreadyRegistered` |
+| 21 | `InsufficientProposerPower` |
+| 22 | `ProposalExpired` |

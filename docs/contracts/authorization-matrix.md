@@ -20,6 +20,8 @@ TypeScript clients.
 - `Failure behavior` names `ForgeError` variants. Tokens are always transferred
   before the corresponding state write, so any error rolls the whole invocation
   back: no partial state and no stranded funds.
+- When a mutating call can only fail through host authorization, its row says
+  that it returns no `ForgeError`.
 - `Token transfer authority` describes the SEP-41 movement authorized by the
   call. `→ contract` is a pull (funding/custody); `contract →` is a payout from
   contract custody. A signer's entrypoint authorization also covers the nested
@@ -230,15 +232,23 @@ The proposal bond is the only token custody in this contract.
 | `set_guardian` | governance address (the contract itself until one is set) | `Unauthorized` (host authorization failure for non-governance callers) | none; `None` clears the configured guardian |
 | `veto_proposal` | guardian address | `Unauthorized` (no guardian configured); `InvalidInput` (proposal not `Succeeded`); `ArithmeticOverflow`; `TokenTransferFailed` | contract -> treasury if a posted bond exists; moves proposal to `Vetoed` |
 | `set_supermajority_threshold` | governance address (the contract itself until one is set) | `InvalidInput` (threshold outside `5000..=10000` bps); authorization failure | none; `None` restores simple majority approval |
-| `propose` | proposer | `NotInitialized` (no bond configured); `InvalidInput` (zero duration or invalid dependency edge); `NotFound` (unknown dependency); `ProposerCooldown`; `ArithmeticOverflow`; `TokenTransferFailed` | proposer → contract, bond pulled before any state write |
+| `set_min_proposer_voting_power` | governance address (the contract itself until one is set) | `InvalidInput` (negative minimum); authorization failure | none; applies to proposals created afterwards |
+| `set_execution_grace_period` | governance address (the contract itself until one is set) | host authorization failure for anyone else; returns no `ForgeError` of its own and never `InvalidInput`, since every value is accepted | none; applies to proposals created afterwards |
+| `propose` | proposer | `NotInitialized` (no bond or governance token configured when threshold is nonzero); `InsufficientProposerPower`; `InvalidInput` (zero duration or invalid dependency edge); `NotFound` (unknown dependency); `ProposerCooldown`; `ArithmeticOverflow`; `TokenTransferFailed` | proposer → contract, bond pulled before any state write |
 | `propose_with_delay` | proposer | Same failures as `propose`, plus `InvalidInput` for an invalid voting delay | proposer → contract, bond pulled before the proposal is stored |
 | `vote` | voter | `NotInitialized`; `InvalidInput` (inactive proposal, duplicate vote, zero token balance); `DeadlineReached`; `ArithmeticOverflow` | none |
+| `vote_abstain` | voter | `NotInitialized`; `NotFound`; `InvalidInput` (inactive proposal, duplicate vote, zero token balance); `DeadlineReached`; `ArithmeticOverflow` | none; abstain weight counts toward participation only |
+| `abstain_vote` | voter | `NotInitialized`; `NotFound`; `InvalidInput` (inactive proposal, duplicate vote, zero token balance); `DeadlineReached`; `ArithmeticOverflow` | none; compatibility alias for `vote_abstain` |
 | `revise_vote` | voter who already voted | `InvalidState` (proposal not `Active`); `InvalidInput` (no prior vote or same direction); `DeadlineReached`; `ArithmeticOverflow` | none; moves the weight locked at first vote between tally sides |
+| `revise_vote_abstain` | voter who already voted | `NotFound`; `InvalidState`; `InvalidInput` (no prior vote or already abstaining); `DeadlineReached`; `ArithmeticOverflow` | none; moves the locked vote weight to abstain |
+| `revise_vote_to_abstain` | voter who already voted | `NotFound`; `InvalidState`; `InvalidInput` (no prior vote or already abstaining); `DeadlineReached`; `ArithmeticOverflow` | none; compatibility alias for `revise_vote_abstain` |
+| `set_vote_reason` | voter who cast the vote | `NotFound` (unknown proposal); `InvalidInput` (voter has not voted); authorization failure | none; stores/replaces a 32-byte reason hash |
 | `delegate` | delegator (`from`) | `InvalidInput` (self-delegation, a cycle, or a chain longer than `MAX_DELEGATION_DEPTH` = 8 hops counting existing delegators); `NotInitialized` | none; moves voting weight, not tokens, and the delegator can no longer vote directly |
 | `undelegate` | delegator (`from`) | `NotInitialized`; a no-op when there is no active delegation | none; restores direct voting |
-| `execute` | none (permissionless after voting ends) | `NotFound`; `InvalidInput` (voting open, terminal, or conflict executed); `DeadlineReached` (required proposal not yet executed); `ContractInvocationFailed` (target reverted or dependency blocked); `TokenTransferFailed` (bond refund or forfeit); `ArithmeticOverflow` | contract → proposer on success or cancel, contract → treasury on defeat |
+| `execute` | none (permissionless after voting ends) | `NotFound`; `InvalidInput` (voting open, terminal, or conflict executed); `DeadlineReached` (required proposal not yet executed); `ProposalExpired`; `ContractInvocationFailed` (target reverted or dependency blocked); `TokenTransferFailed` (bond refund or forfeit); `ArithmeticOverflow` | contract → proposer on success or cancel, contract → treasury on defeat |
 | `cancel_proposal` | original proposer only | `NotFound`; `Unauthorized` (not the proposer); `InvalidInput` (not `Active`); `TokenTransferFailed` | contract → proposer, bond refunded before the state write |
 | `touch_ttl` | none (keeper) | `NotFound` (no proposal record) | none; extends the persistent entry TTL only |
+| `expire_proposal` | none (permissionless after the grace period) | `NotFound`; `InvalidInput` (not `Succeeded`, unlimited grace period, or grace period still running); `TokenTransferFailed`; `ArithmeticOverflow` | contract → treasury, the forfeited bond |
 
 ### Read-only queries
 
@@ -262,6 +272,10 @@ The proposal bond is the only token custody in this contract.
 | `get_voting_start` | none | Voting start timestamp (`0` when not delayed); `NotFound` |
 | `get_governance_policy` | none | Currently configured governance policy |
 | `get_supermajority_threshold` | none | Configured supermajority threshold in basis points (`5000..=10000`), or `None` when unset |
+| `get_min_proposer_voting_power` | none | Minimum effective voting power; `0` when unset |
+| `get_execution_grace_period` | none | Grace period in seconds; `0` means unlimited |
+| `get_abstain_votes` | none | Total abstain weight; `NotFound` for an unknown proposal |
+| `get_vote_reason` | none | Optional 32-byte reason hash for the voter |
 | `get_delegate` | none | Address the account delegated to, or `None` |
 | `get_guardian` | none | Currently configured guardian address, or `None` |
 | `get_voting_power` | none | Own balance plus weight delegated in transitively; `0` for an account that has delegated away or before initialization |

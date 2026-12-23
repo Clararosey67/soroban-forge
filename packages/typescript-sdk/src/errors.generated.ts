@@ -24,7 +24,9 @@ export const FORGE_ERRORS: Record<number, string> = {
   [17]: "InvalidState",
   [18]: "TrancheIndexOutOfRange",
   [19]: "ArbiterNotRegistered",
-  [20]: "ArbiterAlreadyRegistered"
+  [20]: "ArbiterAlreadyRegistered",
+  [21]: "InsufficientProposerPower",
+  [22]: "ProposalExpired"
 };
 
 /**

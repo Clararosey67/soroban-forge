@@ -127,7 +127,7 @@ extern crate std;
 use soroban_forge_shared_utils::{bump_entry as shared_bump_entry, ForgeError};
 use soroban_sdk::{
     contract, contractclient, contractevent, contractimpl, contracttype, token, Address, Bytes,
-    Env, IntoVal, Map, Symbol, Val,
+    BytesN, Env, IntoVal, Map, Symbol, Val,
 };
 
 /// Public interface for the Soroban Forge DAO governance contract.
@@ -513,6 +513,84 @@ pub trait SorobanForgeDaoGovernance {
     fn get_supermajority_threshold(
         env: Env,
     ) -> Result<Option<u32>, soroban_forge_shared_utils::ForgeError>;
+
+    /// Cast an abstain vote that contributes to participation without affecting
+    /// the for/against outcome.
+    fn vote_abstain(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    fn abstain_vote(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    /// Change an abstain vote to a for or against vote.
+    fn revise_vote_abstain(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    fn revise_vote_to_abstain(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    /// Read the total abstain weight for a proposal.
+    fn get_abstain_votes(
+        env: Env,
+        proposal_id: u64,
+    ) -> Result<i128, soroban_forge_shared_utils::ForgeError>;
+
+    /// Set the minimum effective voting power required to create proposals.
+    fn set_min_proposer_voting_power(
+        env: Env,
+        minimum: i128,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    /// Read the minimum effective voting power required to create proposals.
+    fn get_min_proposer_voting_power(env: Env) -> i128;
+
+    /// Store or replace a 32-byte rationale hash for a cast vote.
+    fn set_vote_reason(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+        reason_hash: BytesN<32>,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    /// Read the optional rationale hash for a cast vote.
+    fn get_vote_reason(env: Env, proposal_id: u64, voter: Address) -> Option<BytesN<32>>;
+
+    /// Set the execution grace period in seconds. Zero means unlimited.
+    fn set_execution_grace_period(
+        env: Env,
+        grace_seconds: u64,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+
+    /// Read the active execution grace period in seconds.
+    fn get_execution_grace_period(env: Env) -> u64;
+
+    /// Settle a succeeded proposal whose execution grace period has passed.
+    ///
+    /// Permissionless: marks it `Expired` and forfeits its bond to the
+    /// treasury. `execute` only rejects an expired proposal, because an error
+    /// cannot commit state.
+    ///
+    /// # Errors
+    ///
+    /// * [`ForgeError::NotFound`] — no proposal with this id.
+    /// * [`ForgeError::InvalidInput`] — the proposal is not `Succeeded`, or
+    ///   its grace period is unlimited or has not passed.
+    fn expire_proposal(
+        env: Env,
+        proposal_id: u64,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
 }
 
 /// Authenticated governance policy controlling proposal lifecycle rules.
@@ -615,6 +693,8 @@ pub enum ProposalState {
     Cancelled,
     /// Vetoed by the guardian after succeeding and before execution; terminal.
     Vetoed,
+    /// A succeeded proposal was not executed within its grace period.
+    Expired,
 }
 
 /// Lifecycle state of the bond posted for a proposal.
@@ -720,6 +800,20 @@ pub struct ProposalStatus {
     pub voting_ends: u64,
 }
 
+/// Append `proposal_id` to the voter's history. Called once per proposal, on
+/// the first vote of any kind; revisions keep the original position.
+fn index_voter_proposal(env: &Env, voter: &Address, proposal_id: u64) {
+    let key = DataKey::VoterProposals(voter.clone());
+    let mut history: soroban_sdk::Vec<u64> = env
+        .storage()
+        .persistent()
+        .get(&key)
+        .unwrap_or_else(|| soroban_sdk::Vec::new(env));
+    history.push_back(proposal_id);
+    env.storage().persistent().set(&key, &history);
+    bump_entry(env, &key);
+}
+
 /// Bump a persistent entry's TTL to the workspace policy's 30-day horizon
 /// when it falls inside its one-day threshold — see
 /// `soroban_forge_shared_utils::ttl`.
@@ -784,6 +878,18 @@ enum DataKey {
     VotingDelay(u64),
     /// Number of times `voter` revised their vote on proposal `u64` via `revise_vote`.
     VoteRevisions(u64, Address),
+    /// Total weight of abstain votes for proposal `u64`.
+    AbstainVotes(u64),
+    /// Optional 32-byte rationale hash for a cast vote.
+    VoteReason(u64, Address),
+    /// Minimum effective voting power required to create a proposal.
+    MinProposerVotingPower,
+    /// Execution grace period in seconds. Zero means unlimited.
+    ExecutionGracePeriod,
+    /// Ledger timestamp at which proposal `u64` became Succeeded.
+    SucceededAt(u64),
+    /// Execution grace period snapshotted for proposal `u64`.
+    ProposalExecutionGrace(u64),
     /// Ledger sequence and timestamp recorded when `proposal_id` was created.
     ProposalSnapshot(u64),
     /// Ledger sequence and timestamp recorded when `voter` cast a vote on `proposal_id`.
@@ -934,6 +1040,22 @@ impl DaoGovernance {
             return Err(ForgeError::InvalidInput);
         }
         proposer.require_auth();
+        let minimum: i128 = env
+            .storage()
+            .instance()
+            .get(&DataKey::MinProposerVotingPower)
+            .unwrap_or(0);
+        if minimum > 0 {
+            let governance_token: Address = env
+                .storage()
+                .instance()
+                .get(&DataKey::GovernanceToken)
+                .ok_or(ForgeError::NotInitialized)?;
+            let proposer_power = Self::voting_power_impl(&env, &governance_token, &proposer);
+            if proposer_power < minimum {
+                return Err(ForgeError::InsufficientProposerPower);
+            }
+        }
         let active_count = Self::active_proposal_count(&env, &proposer);
         if active_count >= DEFAULT_MAX_ACTIVE_PROPOSALS {
             return Err(ForgeError::ProposerCooldown);
@@ -1010,6 +1132,14 @@ impl DaoGovernance {
             env.storage().persistent().set(&sm_key, &supermajority_bps);
             bump_entry(&env, &sm_key);
         }
+        let grace: u64 = env
+            .storage()
+            .instance()
+            .get(&DataKey::ExecutionGracePeriod)
+            .unwrap_or(0);
+        let proposal_grace_key = DataKey::ProposalExecutionGrace(proposal_id);
+        env.storage().persistent().set(&proposal_grace_key, &grace);
+        bump_entry(&env, &proposal_grace_key);
 
         env.storage().instance().set(
             &DataKey::ProposalSnapshot(proposal_id),
@@ -1044,6 +1174,7 @@ impl DaoGovernance {
                 ProposalState::Executed
                     | ProposalState::Defeated
                     | ProposalState::Cancelled
+                    | ProposalState::Expired
                     | ProposalState::Vetoed
             ) {
                 return Err(ForgeError::InvalidInput);
@@ -1071,9 +1202,10 @@ impl DaoGovernance {
         for id in proposal.requires.iter() {
             match Self::get_proposal_impl(env, id)?.state {
                 ProposalState::Executed => {}
-                ProposalState::Cancelled | ProposalState::Defeated | ProposalState::Vetoed => {
-                    return Err(ForgeError::ContractInvocationFailed)
-                }
+                ProposalState::Cancelled
+                | ProposalState::Defeated
+                | ProposalState::Expired
+                | ProposalState::Vetoed => return Err(ForgeError::ContractInvocationFailed),
                 _ => return Err(ForgeError::DeadlineReached),
             }
         }
@@ -1150,15 +1282,7 @@ impl DaoGovernance {
                 .ok_or(ForgeError::ArithmeticOverflow)?;
         }
         let key = DataKey::Proposal(proposal_id);
-        let history_key = DataKey::VoterProposals(voter.clone());
-        let mut history: soroban_sdk::Vec<u64> = env
-            .storage()
-            .persistent()
-            .get(&history_key)
-            .unwrap_or_else(|| soroban_sdk::Vec::new(&env));
-        history.push_back(proposal_id);
-        env.storage().persistent().set(&history_key, &history);
-        bump_entry(&env, &history_key);
+        index_voter_proposal(&env, &voter, proposal_id);
         env.storage().instance().set(&vote_key, &true);
         env.storage().instance().set(
             &DataKey::VoteReceipt(proposal_id, voter.clone()),
@@ -1177,6 +1301,83 @@ impl DaoGovernance {
         bump_instance(&env);
         events::vote_cast(&env, proposal_id, &voter, support, weight);
         Ok(())
+    }
+
+    /// Cast an abstain vote. Abstains count toward participation and retain
+    /// the recorded voting weight, but do not change either outcome tally.
+    pub fn vote_abstain(env: Env, proposal_id: u64, voter: Address) -> Result<(), ForgeError> {
+        let governance_token: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::GovernanceToken)
+            .ok_or(ForgeError::NotInitialized)?;
+        let proposal = Self::get_proposal_impl(&env, proposal_id)?;
+        if proposal.state != ProposalState::Active {
+            return Err(ForgeError::InvalidInput);
+        }
+        let voting_start = env
+            .storage()
+            .persistent()
+            .get(&DataKey::VotingStart(proposal_id))
+            .unwrap_or(0);
+        if env.ledger().timestamp() < voting_start {
+            return Err(ForgeError::InvalidInput);
+        }
+        if env.ledger().timestamp() >= proposal.voting_ends {
+            return Err(ForgeError::DeadlineReached);
+        }
+        voter.require_auth();
+        let vote_key = DataKey::Vote(proposal_id, voter.clone());
+        if env.storage().instance().has(&vote_key) {
+            return Err(ForgeError::InvalidInput);
+        }
+        if env
+            .storage()
+            .persistent()
+            .has(&DataKey::Delegate(voter.clone()))
+        {
+            return Err(ForgeError::InvalidInput);
+        }
+        let weight = Self::voting_power_impl(&env, &governance_token, &voter);
+        if weight == 0 {
+            return Err(ForgeError::InvalidInput);
+        }
+        let abstain_key = DataKey::AbstainVotes(proposal_id);
+        let abstain_votes: i128 = env.storage().instance().get(&abstain_key).unwrap_or(0);
+        let abstain_votes = abstain_votes
+            .checked_add(weight)
+            .ok_or(ForgeError::ArithmeticOverflow)?;
+        env.storage().instance().set(&vote_key, &true);
+        env.storage().instance().set(
+            &DataKey::VoteReceipt(proposal_id, voter.clone()),
+            &VoteReceipt {
+                has_voted: true,
+                support: None,
+                weight,
+            },
+        );
+        env.storage().instance().set(
+            &DataKey::VoteSnapshot(proposal_id, voter.clone()),
+            &(env.ledger().sequence(), env.ledger().timestamp()),
+        );
+        env.storage().instance().set(&abstain_key, &abstain_votes);
+        index_voter_proposal(&env, &voter, proposal_id);
+        events::vote_abstained(&env, proposal_id, &voter, weight);
+        Ok(())
+    }
+
+    /// Read the abstain weight for a proposal.
+    pub fn get_abstain_votes(env: Env, proposal_id: u64) -> Result<i128, ForgeError> {
+        let _proposal = Self::get_proposal_impl(&env, proposal_id)?;
+        Ok(env
+            .storage()
+            .instance()
+            .get(&DataKey::AbstainVotes(proposal_id))
+            .unwrap_or(0))
+    }
+
+    pub fn abstain_vote(env: Env, proposal_id: u64, voter: Address) -> Result<(), ForgeError> {
+        Self::vote_abstain(env, proposal_id, voter)
     }
 
     /// Revise an already-cast vote to the opposite direction before the
@@ -1239,7 +1440,28 @@ impl DaoGovernance {
         // Compute the updated tallies before any write so that an overflow
         // leaves all state unchanged.
         let weight = receipt.weight;
-        let (new_for_votes, new_against_votes) = if support {
+        let mut new_abstain: Option<i128> = None;
+        let (new_for_votes, new_against_votes) = if receipt.support.is_none() {
+            let abstain_key = DataKey::AbstainVotes(proposal_id);
+            let abstain_votes: i128 = env.storage().instance().get(&abstain_key).unwrap_or(0);
+            let updated_abstain = abstain_votes
+                .checked_sub(weight)
+                .ok_or(ForgeError::ArithmeticOverflow)?;
+            new_abstain = Some(updated_abstain);
+            if support {
+                let new_for = proposal
+                    .for_votes
+                    .checked_add(weight)
+                    .ok_or(ForgeError::ArithmeticOverflow)?;
+                (new_for, proposal.against_votes)
+            } else {
+                let new_against = proposal
+                    .against_votes
+                    .checked_add(weight)
+                    .ok_or(ForgeError::ArithmeticOverflow)?;
+                (proposal.for_votes, new_against)
+            }
+        } else if support {
             // Switching from against → for: subtract from against, add to for.
             let new_against = proposal
                 .against_votes
@@ -1275,6 +1497,11 @@ impl DaoGovernance {
         receipt.support = Some(support);
 
         let proposal_key = DataKey::Proposal(proposal_id);
+        if let Some(updated_abstain) = new_abstain {
+            env.storage()
+                .instance()
+                .set(&DataKey::AbstainVotes(proposal_id), &updated_abstain);
+        }
         env.storage().instance().set(&receipt_key, &receipt);
         env.storage()
             .instance()
@@ -1285,6 +1512,82 @@ impl DaoGovernance {
         bump_instance(&env);
         events::vote_revised(&env, proposal_id, &voter, support, weight);
         Ok(())
+    }
+
+    /// Revise a for/against vote to abstain. The recorded weight moves from
+    /// the for/against tally into abstain, which remains participation-only.
+    pub fn revise_vote_abstain(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+    ) -> Result<(), ForgeError> {
+        voter.require_auth();
+        let mut proposal = Self::get_proposal_impl(&env, proposal_id)?;
+        if proposal.state != ProposalState::Active {
+            return Err(ForgeError::InvalidState);
+        }
+        if env.ledger().timestamp() >= proposal.voting_ends {
+            return Err(ForgeError::DeadlineReached);
+        }
+        let receipt_key = DataKey::VoteReceipt(proposal_id, voter.clone());
+        let mut receipt: VoteReceipt = env
+            .storage()
+            .instance()
+            .get(&receipt_key)
+            .ok_or(ForgeError::InvalidInput)?;
+        if !receipt.has_voted || receipt.support.is_none() {
+            return Err(ForgeError::InvalidInput);
+        }
+        let weight = receipt.weight;
+        let (new_for, new_against) = if receipt.support == Some(true) {
+            (
+                proposal
+                    .for_votes
+                    .checked_sub(weight)
+                    .ok_or(ForgeError::ArithmeticOverflow)?,
+                proposal.against_votes,
+            )
+        } else {
+            (
+                proposal.for_votes,
+                proposal
+                    .against_votes
+                    .checked_sub(weight)
+                    .ok_or(ForgeError::ArithmeticOverflow)?,
+            )
+        };
+        let abstain_key = DataKey::AbstainVotes(proposal_id);
+        let abstain_votes: i128 = env.storage().instance().get(&abstain_key).unwrap_or(0);
+        let new_abstain = abstain_votes
+            .checked_add(weight)
+            .ok_or(ForgeError::ArithmeticOverflow)?;
+        let revisions_key = DataKey::VoteRevisions(proposal_id, voter.clone());
+        let revision_count: u32 = env.storage().instance().get(&revisions_key).unwrap_or(0);
+        let new_revision_count = revision_count
+            .checked_add(1)
+            .ok_or(ForgeError::ArithmeticOverflow)?;
+
+        proposal.for_votes = new_for;
+        proposal.against_votes = new_against;
+        receipt.support = None;
+        let proposal_key = DataKey::Proposal(proposal_id);
+        env.storage().instance().set(&abstain_key, &new_abstain);
+        env.storage().instance().set(&receipt_key, &receipt);
+        env.storage()
+            .instance()
+            .set(&revisions_key, &new_revision_count);
+        env.storage().persistent().set(&proposal_key, &proposal);
+        bump_entry(&env, &proposal_key);
+        events::vote_abstained(&env, proposal_id, &voter, weight);
+        Ok(())
+    }
+
+    pub fn revise_vote_to_abstain(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+    ) -> Result<(), ForgeError> {
+        Self::revise_vote_abstain(env, proposal_id, voter)
     }
 
     /// Finalise a proposal once voting has ended, and execute passed proposals.
@@ -1327,9 +1630,17 @@ impl DaoGovernance {
                         min_participation: 0,
                         voting_period: 0,
                     });
-                let total_votes = proposal
+                let abstain_votes: i128 = env
+                    .storage()
+                    .instance()
+                    .get(&DataKey::AbstainVotes(proposal_id))
+                    .unwrap_or(0);
+                let outcome_votes = proposal
                     .for_votes
                     .checked_add(proposal.against_votes)
+                    .ok_or(ForgeError::ArithmeticOverflow)?;
+                let total_votes = outcome_votes
+                    .checked_add(abstain_votes)
                     .ok_or(ForgeError::ArithmeticOverflow)?;
                 // Fixed when the proposal was created, so changing the setting
                 // never moves the bar for a vote already under way.
@@ -1351,7 +1662,8 @@ impl DaoGovernance {
                                 .for_votes
                                 .checked_mul(10_000)
                                 .ok_or(ForgeError::ArithmeticOverflow)?;
-                            let rhs = total_votes
+                            // Abstentions count toward participation only.
+                            let rhs = outcome_votes
                                 .checked_mul(i128::from(bps))
                                 .ok_or(ForgeError::ArithmeticOverflow)?;
                             lhs >= rhs
@@ -1364,7 +1676,7 @@ impl DaoGovernance {
                         .for_votes
                         .checked_mul(10_000)
                         .ok_or(ForgeError::ArithmeticOverflow)?;
-                    let req_scaled = total_votes
+                    let req_scaled = outcome_votes
                         .checked_mul(i128::from(policy.quorum_bps))
                         .ok_or(ForgeError::ArithmeticOverflow)?;
                     for_scaled >= req_scaled
@@ -1376,6 +1688,11 @@ impl DaoGovernance {
                     proposal.state = ProposalState::Succeeded;
                     env.storage().persistent().set(&key, &proposal);
                     bump_entry(&env, &key);
+                    let succeeded_key = DataKey::SucceededAt(proposal_id);
+                    env.storage()
+                        .persistent()
+                        .set(&succeeded_key, &env.ledger().timestamp());
+                    bump_entry(&env, &succeeded_key);
                     events::finalised(
                         &env,
                         proposal_id,
@@ -1424,6 +1741,27 @@ impl DaoGovernance {
                 }
             }
             ProposalState::Succeeded => {
+                let grace: u64 = env
+                    .storage()
+                    .persistent()
+                    .get(&DataKey::ProposalExecutionGrace(proposal_id))
+                    .unwrap_or(0);
+                if grace > 0 {
+                    let succeeded_at: u64 = env
+                        .storage()
+                        .persistent()
+                        .get(&DataKey::SucceededAt(proposal_id))
+                        .unwrap_or(proposal.voting_ends);
+                    let expires_at = succeeded_at
+                        .checked_add(grace)
+                        .ok_or(ForgeError::ProposalExpired)?;
+                    // Refuse without side effects: an error rolls the whole
+                    // invocation back, so the bond is settled by the separate
+                    // `expire_proposal` call instead.
+                    if env.ledger().timestamp() > expires_at {
+                        return Err(ForgeError::ProposalExpired);
+                    }
+                }
                 // Finalisation is independent from dispatch ordering: a
                 // passed dependent may become Succeeded while it waits, but
                 // the target call and bond release stay gated here.
@@ -1483,6 +1821,7 @@ impl DaoGovernance {
             ProposalState::Defeated
             | ProposalState::Executed
             | ProposalState::Cancelled
+            | ProposalState::Expired
             | ProposalState::Queued
             | ProposalState::Vetoed => Err(ForgeError::InvalidInput),
         }
@@ -1604,15 +1943,39 @@ impl DaoGovernance {
         let dependencies_met = dependency_check.is_ok();
         let dependencies_recoverable =
             matches!(dependency_check, Ok(()) | Err(ForgeError::DeadlineReached));
+        let grace: u64 = env
+            .storage()
+            .persistent()
+            .get(&DataKey::ProposalExecutionGrace(proposal_id))
+            .unwrap_or(0);
+        let succeeded_at: u64 = env
+            .storage()
+            .persistent()
+            .get(&DataKey::SucceededAt(proposal_id))
+            .unwrap_or(proposal.voting_ends);
+        let unexpired = if succeeded && grace > 0 {
+            succeeded_at
+                .checked_add(grace)
+                .map(|expires_at| env.ledger().timestamp() <= expires_at)
+                .unwrap_or(false)
+        } else {
+            true
+        };
+        let displayed_state = if succeeded && !unexpired {
+            ProposalState::Expired
+        } else {
+            proposal.state.clone()
+        };
         Ok(ProposalStatus {
             against_votes: proposal.against_votes,
             for_votes: proposal.for_votes,
-            is_executable: succeeded && deadline_passed && dependencies_met,
+            is_executable: succeeded && unexpired && deadline_passed && dependencies_met,
             is_retryable: succeeded
+                && unexpired
                 && proposal.bond_state == BondState::Posted
                 && dependencies_recoverable,
             proposal_id: proposal.proposal_id,
-            state: proposal.state,
+            state: displayed_state,
             voting_ends: if active { proposal.voting_ends } else { 0 },
         })
     }
@@ -2411,6 +2774,127 @@ impl DaoGovernance {
             .set(&DataKey::Governance, &governance);
         Ok(())
     }
+
+    pub fn set_min_proposer_voting_power(env: Env, minimum: i128) -> Result<(), ForgeError> {
+        if minimum < 0 {
+            return Err(ForgeError::InvalidInput);
+        }
+        let governance: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Governance)
+            .unwrap_or_else(|| env.current_contract_address());
+        governance.require_auth();
+        env.storage()
+            .instance()
+            .set(&DataKey::MinProposerVotingPower, &minimum);
+        Ok(())
+    }
+
+    pub fn get_min_proposer_voting_power(env: Env) -> i128 {
+        env.storage()
+            .instance()
+            .get(&DataKey::MinProposerVotingPower)
+            .unwrap_or(0)
+    }
+
+    pub fn set_vote_reason(
+        env: Env,
+        proposal_id: u64,
+        voter: Address,
+        reason_hash: BytesN<32>,
+    ) -> Result<(), ForgeError> {
+        let _proposal = Self::get_proposal_impl(&env, proposal_id)?;
+        voter.require_auth();
+        let vote_key = DataKey::Vote(proposal_id, voter.clone());
+        if !env.storage().instance().has(&vote_key) {
+            return Err(ForgeError::InvalidInput);
+        }
+        let key = DataKey::VoteReason(proposal_id, voter.clone());
+        env.storage().persistent().set(&key, &reason_hash);
+        bump_entry(&env, &key);
+        events::vote_reason_set(&env, proposal_id, &voter, &reason_hash);
+        Ok(())
+    }
+
+    pub fn get_vote_reason(env: Env, proposal_id: u64, voter: Address) -> Option<BytesN<32>> {
+        let key = DataKey::VoteReason(proposal_id, voter);
+        env.storage().persistent().get(&key)
+    }
+
+    pub fn set_execution_grace_period(env: Env, grace_seconds: u64) -> Result<(), ForgeError> {
+        let governance: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Governance)
+            .unwrap_or_else(|| env.current_contract_address());
+        governance.require_auth();
+        env.storage()
+            .instance()
+            .set(&DataKey::ExecutionGracePeriod, &grace_seconds);
+        Ok(())
+    }
+
+    /// Settle a succeeded proposal whose execution grace period has passed.
+    pub fn expire_proposal(env: Env, proposal_id: u64) -> Result<(), ForgeError> {
+        let mut proposal = Self::get_proposal_impl(&env, proposal_id)?;
+        let grace: u64 = env
+            .storage()
+            .persistent()
+            .get(&DataKey::ProposalExecutionGrace(proposal_id))
+            .unwrap_or(0);
+        if proposal.state != ProposalState::Succeeded || grace == 0 {
+            return Err(ForgeError::InvalidInput);
+        }
+        let succeeded_at: u64 = env
+            .storage()
+            .persistent()
+            .get(&DataKey::SucceededAt(proposal_id))
+            .unwrap_or(proposal.voting_ends);
+        // An overflowing deadline is treated as expired, matching `execute`.
+        if let Some(expires_at) = succeeded_at.checked_add(grace) {
+            if env.ledger().timestamp() <= expires_at {
+                return Err(ForgeError::InvalidInput);
+            }
+        }
+
+        let bond = Self::bond_config_impl(&env)?;
+        let next_held = Self::bond_held(&env)
+            .checked_sub(proposal.bond_amount)
+            .ok_or(ForgeError::ArithmeticOverflow)?;
+        transfer_from_contract(&env, &bond.token, &bond.treasury, proposal.bond_amount)?;
+
+        proposal.state = ProposalState::Expired;
+        proposal.bond_state = BondState::Forfeited;
+        let key = DataKey::Proposal(proposal_id);
+        env.storage().persistent().set(&key, &proposal);
+        bump_entry(&env, &key);
+        env.storage().instance().set(&DataKey::BondHeld, &next_held);
+        Self::dec_active_proposals(&env, &proposal.proposer);
+        events::finalised(
+            &env,
+            proposal_id,
+            proposal.state.clone(),
+            proposal.for_votes,
+            proposal.against_votes,
+        );
+        events::bond_released(
+            &env,
+            proposal_id,
+            &bond.token,
+            proposal.bond_amount,
+            &bond.treasury,
+            true,
+        );
+        Ok(())
+    }
+
+    pub fn get_execution_grace_period(env: Env) -> u64 {
+        env.storage()
+            .instance()
+            .get(&DataKey::ExecutionGracePeriod)
+            .unwrap_or(0)
+    }
 }
 
 /// Move `amount` of `token` from `from` into this contract.
@@ -2524,6 +3008,35 @@ mod events {
         pub forfeited: bool,
     }
 
+    /// A voter abstained, either as a first vote or by revising one. Kept
+    /// apart from `VoteCast`, whose `support` flag cannot express abstaining.
+    #[contractevent]
+    pub struct VoteAbstained {
+        #[topic]
+        pub proposal_id: u64,
+        #[topic]
+        pub voter: Address,
+        pub weight: i128,
+    }
+
+    pub fn vote_abstained(env: &Env, proposal_id: u64, voter: &Address, weight: i128) {
+        VoteAbstained {
+            proposal_id,
+            voter: voter.clone(),
+            weight,
+        }
+        .publish(env);
+    }
+
+    #[contractevent]
+    pub struct VoteReason {
+        #[topic]
+        pub proposal_id: u64,
+        #[topic]
+        pub voter: Address,
+        pub reason_hash: BytesN<32>,
+    }
+
     pub fn proposed(env: &Env, proposal: &Proposal) {
         Proposed {
             proposal_id: proposal.proposal_id,
@@ -2628,6 +3141,15 @@ mod events {
         .publish(env);
     }
 
+    pub fn vote_reason_set(env: &Env, proposal_id: u64, voter: &Address, reason_hash: &BytesN<32>) {
+        VoteReason {
+            proposal_id,
+            voter: voter.clone(),
+            reason_hash: reason_hash.clone(),
+        }
+        .publish(env);
+    }
+
     /// Emitted when `from` delegates to `to`.
     #[contractevent]
     pub struct Delegated {
@@ -2688,6 +3210,9 @@ mod resource_report;
 
 #[cfg(test)]
 mod delegation_tests;
+
+#[cfg(test)]
+mod participation_and_grace_tests;
 
 #[cfg(test)]
 mod tests {
@@ -5039,6 +5564,62 @@ mod tests {
             assert_eq!(empty.total, 3);
             assert_eq!(empty.next_cursor, None);
         }
+    }
+
+    #[test]
+    fn abstentions_do_not_count_against_a_supermajority() {
+        let (env, _token, _tc, _contract_id, client, accounts, target) = fresh_bond!();
+        client.set_supermajority_threshold(&Some(6_000));
+        let propose = || {
+            client.propose(
+                &accounts.user1,
+                &target,
+                &payload(&env),
+                &DURATION,
+                &soroban_sdk::Vec::new(&env),
+                &None,
+            )
+        };
+        // Every vote cast for: 100% approval, however many abstain.
+        let passes = propose();
+        client.vote(&passes, &accounts.user2, &true);
+        client.vote_abstain(&passes, &accounts.user3);
+        client.vote_abstain(&passes, &accounts.validator);
+        // An even split still fails with an abstention.
+        let fails = propose();
+        client.vote(&fails, &accounts.user2, &true);
+        client.vote(&fails, &accounts.user3, &false);
+        client.vote_abstain(&fails, &accounts.validator);
+
+        env.ledger().set_timestamp(START + DURATION);
+        client.execute(&passes);
+        client.execute(&fails);
+        assert_eq!(client.get_proposal(&passes).state, ProposalState::Succeeded);
+        assert_eq!(client.get_proposal(&fails).state, ProposalState::Defeated);
+    }
+
+    #[test]
+    fn abstaining_is_recorded_once_in_the_voter_history() {
+        let (env, _token, _tc, _contract_id, client, accounts) = bonded_env!();
+        let target = env.register(MockTarget, ());
+        for _ in 0..2 {
+            client.propose(
+                &accounts.user1,
+                &target,
+                &payload(&env),
+                &DURATION,
+                &soroban_sdk::Vec::new(&env),
+                &None,
+            );
+        }
+        let voter = &accounts.user2;
+        client.vote_abstain(&2, voter);
+        client.vote(&1, voter, &true);
+        client.revise_vote_abstain(&1, voter);
+
+        let page = client.proposals_for_voter(voter, &0, &10);
+        assert_eq!(page.ids, soroban_sdk::vec![&env, 2_u64, 1_u64]);
+        assert_eq!(page.total, 2);
     }
 
     #[test]

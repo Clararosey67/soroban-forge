@@ -1711,6 +1711,14 @@
         {
           "name": "ArbiterAlreadyRegistered",
           "value": 20
+        },
+        {
+          "name": "InsufficientProposerPower",
+          "value": 21
+        },
+        {
+          "name": "ProposalExpired",
+          "value": 22
         }
       ]
     },
@@ -1879,6 +1887,14 @@
     {
       "name": "ArbiterAlreadyRegistered",
       "code": 20
+    },
+    {
+      "name": "InsufficientProposerPower",
+      "code": 21
+    },
+    {
+      "name": "ProposalExpired",
+      "code": 22
     }
   ]
 }

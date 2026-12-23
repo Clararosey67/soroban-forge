@@ -76,6 +76,10 @@ pub enum ForgeError {
     ArbiterNotRegistered = 19,
     /// The arbiter is already present in the external arbiter registry.
     ArbiterAlreadyRegistered = 20,
+    /// A proposer does not have enough effective voting power to create a proposal.
+    InsufficientProposerPower = 21,
+    /// A succeeded proposal was not executed within its configured grace period.
+    ProposalExpired = 22,
 }
 
 /// Broad class of a [`ForgeError`], for clients that branch on the kind of
@@ -106,7 +110,7 @@ pub enum ErrorCategory {
 impl ForgeError {
     /// Every variant, in code order. Kept complete by the
     /// `all_lists_every_variant` test, which counts the enum's variants.
-    pub const ALL: [ForgeError; 20] = [
+    pub const ALL: [ForgeError; 22] = [
         ForgeError::Unauthorized,
         ForgeError::NotFound,
         ForgeError::InvalidInput,
@@ -127,6 +131,8 @@ impl ForgeError {
         ForgeError::TrancheIndexOutOfRange,
         ForgeError::ArbiterNotRegistered,
         ForgeError::ArbiterAlreadyRegistered,
+        ForgeError::InsufficientProposerPower,
+        ForgeError::ProposalExpired,
     ];
 
     /// The on-chain error code (the `u32` a contract error carries).
@@ -171,6 +177,8 @@ impl ForgeError {
             ForgeError::TrancheIndexOutOfRange => "TrancheIndexOutOfRange",
             ForgeError::ArbiterNotRegistered => "ArbiterNotRegistered",
             ForgeError::ArbiterAlreadyRegistered => "ArbiterAlreadyRegistered",
+            ForgeError::InsufficientProposerPower => "InsufficientProposerPower",
+            ForgeError::ProposalExpired => "ProposalExpired",
         }
     }
 
@@ -180,13 +188,14 @@ impl ForgeError {
             ForgeError::Unauthorized => ErrorCategory::Authorization,
             ForgeError::NotFound | ForgeError::ArbiterNotRegistered => ErrorCategory::NotFound,
             ForgeError::InvalidInput => ErrorCategory::Validation,
-            ForgeError::InsufficientFunds | ForgeError::InsufficientAllowance => {
-                ErrorCategory::Funds
-            }
+            ForgeError::InsufficientFunds
+            | ForgeError::InsufficientAllowance
+            | ForgeError::InsufficientProposerPower => ErrorCategory::Funds,
             ForgeError::AlreadyInitialized
             | ForgeError::NotInitialized
             | ForgeError::InvalidState
-            | ForgeError::ArbiterAlreadyRegistered => ErrorCategory::State,
+            | ForgeError::ArbiterAlreadyRegistered
+            | ForgeError::ProposalExpired => ErrorCategory::State,
             ForgeError::DeadlineReached
             | ForgeError::WithdrawalLimitExceeded
             | ForgeError::SubscriptionPastDue
@@ -500,6 +509,14 @@ mod tests {
             (
                 ForgeError::ArbiterAlreadyRegistered,
                 "the arbiter is already present in the external arbiter registry; no action is needed"
+            ),
+            (
+                ForgeError::InsufficientProposerPower,
+                "a proposer does not hold enough effective voting power to create a proposal; the caller should acquire or be delegated more voting power and retry"
+            ),
+            (
+                ForgeError::ProposalExpired,
+                "a succeeded proposal was not executed within its grace period; it can only be settled with expire_proposal, and a new proposal is needed"
             ),
         ];
     }
