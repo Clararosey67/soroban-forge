@@ -510,6 +510,11 @@ export interface Client {
   propose: ({proposer, target, action, duration, requires, conflicts_with}: {proposer: string, target: string, action: Buffer, duration: u64, requires: Array<u64>, conflicts_with: Option<u64>}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 
   /**
+   * Construct and simulate a upgrade transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  upgrade: ({admin, wasm_hash, target_version}: {admin: string, wasm_hash: Buffer, target_version: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a delegate transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Delegate `from`'s voting weight to `to`.
    *
@@ -680,6 +685,11 @@ export interface Client {
   set_vote_reason: ({proposal_id, voter, reason_hash}: {proposal_id: u64, voter: string, reason_hash: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
+   * Construct and simulate a storage_version transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  storage_version: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
+
+  /**
    * Construct and simulate a get_dependencies transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Return a proposal's dependency edges for indexers.
    */
@@ -846,6 +856,11 @@ export interface Client {
   get_vote_revision_count: ({proposal_id, voter}: {proposal_id: u64, voter: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u32>>>
 
   /**
+   * Construct and simulate a initialize_upgrade_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  initialize_upgrade_admin: ({admin}: {admin: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a accept_governance_address transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Accept a pending governance address change.
    *
@@ -1002,6 +1017,7 @@ export class Client extends ContractClient {
         "AAAAAAAAADVSZWFkIHRoZSB0aW1lc3RhbXAgd2hlbiB2b3Rpbmcgc3RhcnRzIGZvciBhIHByb3Bvc2FsLgAAAAAAABBnZXRfdm90aW5nX3N0YXJ0AAAAAQAAAAAAAAALcHJvcG9zYWxfaWQAAAAABgAAAAEAAAPpAAAABgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAIVDaGVjayB3aGV0aGVyIGB2b3RlcmAgaGFzIHZvdGVkIG9uIGBwcm9wb3NhbF9pZGAgKHJlYWQtb25seSB2aWV3KS4KClJldHVybnMgW2BGb3JnZUVycm9yOjpOb3RGb3VuZGBdIGlmIGBwcm9wb3NhbF9pZGAgZG9lcyBub3QgZXhpc3QuAAAAAAAACWhhc192b3RlZAAAAAAAAAIAAAAAAAAAC3Byb3Bvc2FsX2lkAAAAAAYAAAAAAAAABXZvdGVyAAAAAAAAEwAAAAEAAAPpAAAAAQAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAACxDb25maWd1cmUgdGhlIGdvdmVybmFuY2UgdG9rZW4gZXhhY3RseSBvbmNlLgAAAAppbml0aWFsaXplAAAAAAABAAAAAAAAABBnb3Zlcm5hbmNlX3Rva2VuAAAAEwAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
+        "AAAAAAAAAAAAAAAYaW5pdGlhbGl6ZV91cGdyYWRlX2FkbWluAAAAAQAAAAAAAAAFYWRtaW4AAAAAAAATAAAAAQAAA+kAAAACAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAAX9SZXR1cm4gaW5kZXhlZCBwcm9wb3NhbCBpZHMgaW4gZmlyc3Qtdm90ZSBvcmRlciAob2xkZXN0IGZpcnN0KS4KCmBjdXJzb3JgIGlzIGEgemVyby1iYXNlZCBvZmZzZXQ7IGBsaW1pdGAgaXMgY2xhbXBlZCB0bwpbYE1BWF9WT1RFUl9QQUdFX1NJWkVgXS4gQW4gdW5rbm93biB2b3RlciwgemVybyBsaW1pdCBvciBleGhhdXN0ZWQKY3Vyc29yIHJldHVybnMgYW4gZW1wdHkgcGFnZS4gUmV2aXNpb25zIGxlYXZlIHRoZSBpbmRleCB1bmNoYW5nZWQuClRoaXMgcmVhZC1vbmx5IHZpZXcgaW5kZXhlcyBmaXJzdCB2b3RlcyBjYXN0IGFmdGVyIHRoZSBmZWF0dXJlIGlzCmluc3RhbGxlZDsgZWFybGllciB2b3RlcyByZW1haW4gYWNjZXNzaWJsZSB0aHJvdWdoIGBoYXNfdm90ZWRgLgAAAAATcHJvcG9zYWxzX2Zvcl92b3RlcgAAAAADAAAAAAAAAAV2b3RlcgAAAAAAABMAAAAAAAAABmN1cnNvcgAAAAAABAAAAAAAAAAFbGltaXQAAAAAAAAEAAAAAQAAB9AAAAASVm90ZXJQcm9wb3NhbHNQYWdlAAA=",
         "AAAAAAAAAY1DcmVhdGUgYSBuZXcgcHJvcG9zYWwgYW5kIHJldHVybiBpdHMgc3RhYmxlIGlkLgoKUmVxdWlyZXMgYGR1cmF0aW9uID4gMGAgYW5kIGEgY29uZmlndXJlZCBib25kLiBUaGUgcHJvcG9zZXIgaXMKYXV0aG9yaXplZCBhdCBjcmVhdGlvbiB0aW1lLCBhbmQgdGhlaXIgYXV0aG9yaXphdGlvbiBjb3ZlcnMgdGhlCm5lc3RlZCBib25kIHB1bGwuCgpPcmRlcmluZyAobG9hZC1iZWFyaW5nKTogdGhlIGJvbmQgdHJhbnNmZXIgcnVucyAqKmJlZm9yZSoqIHRoZSBpZApjb3VudGVyLCB0aGUgcHJvcG9zYWwgcmVjb3JkLCBhbmQgdGhlIGN1c3RvZHkgdG90YWwgYXJlIHdyaXR0ZW4sIHNvIGEKZmFpbGVkIHRyYW5zZmVyIGxlYXZlcyBubyBwcm9wb3NhbCByZWNvcmQg4oCUIHNlZSB0aGUgbW9kdWxlIGRvY3MuAAAAAAAAB3Byb3Bvc2UAAAAABgAAAAAAAAAIcHJvcG9zZXIAAAATAAAAAAAAAAZ0YXJnZXQAAAAAABMAAAAAAAAABmFjdGlvbgAAAAAADgAAAAAAAAAIZHVyYXRpb24AAAAGAAAAAAAAAAhyZXF1aXJlcwAAA+oAAAAGAAAAAAAAAA5jb25mbGljdHNfd2l0aAAAAAAD6AAAAAYAAAABAAAD6QAAAAYAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAADZDcmVhdGUgYSBwcm9wb3NhbCB3aXRoIGFuIGV4cGxpY2l0IHZvdGluZyBzdGFydCBkZWxheS4AAAAAABJwcm9wb3NlX3dpdGhfZGVsYXkAAAAAAAcAAAAAAAAACHByb3Bvc2VyAAAAEwAAAAAAAAAGdGFyZ2V0AAAAAAATAAAAAAAAAAZhY3Rpb24AAAAAAA4AAAAAAAAABWRlbGF5AAAAAAAABgAAAAAAAAAIZHVyYXRpb24AAAAGAAAAAAAAAAhyZXF1aXJlcwAAA+oAAAAGAAAAAAAAAA5jb25mbGljdHNfd2l0aAAAAAAD6AAAAAYAAAABAAAD6QAAAAYAAAfQAAAACkZvcmdlRXJyb3IAAA==",
@@ -1015,8 +1031,10 @@ export class Client extends ContractClient {
         "AAAAAAAAAAAAAAAdc2V0X21pbl9wcm9wb3Nlcl92b3RpbmdfcG93ZXIAAAAAAAABAAAAAAAAAAdtaW5pbXVtAAAAAAsAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAAF9Db25maWd1cmUgb3IgY2xlYXIgYW4gb3B0aW9uYWwgc3VwZXJtYWpvcml0eSBhcHByb3ZhbCB0aHJlc2hvbGQgaW4gYmFzaXMgcG9pbnRzICg1MDAwLi49MTAwMDApLgAAAAAbc2V0X3N1cGVybWFqb3JpdHlfdGhyZXNob2xkAAAAAAEAAAAAAAAADXRocmVzaG9sZF9icHMAAAAAAAPoAAAABAAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAAAAAAAPc2V0X3ZvdGVfcmVhc29uAAAAAAMAAAAAAAAAC3Byb3Bvc2FsX2lkAAAAAAYAAAAAAAAABXZvdGVyAAAAAAAAEwAAAAAAAAALcmVhc29uX2hhc2gAAAAD7gAAACAAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
+        "AAAAAAAAAAAAAAAPc3RvcmFnZV92ZXJzaW9uAAAAAAAAAAABAAAABA==",
         "AAAAAAAAALpQZXJtaXNzaW9ubGVzcyBrZWVwZXI6IGJ1bXAgdGhlIHByb3Bvc2FsIGVudHJ5J3MgVFRMIHdpdGhvdXQgY2hhbmdpbmcKYW55IHN0YXRlLiBUaGUgZXhpc3RlbmNlIGNoZWNrIGlzIGRlbGliZXJhdGUg4oCUIHRvdWNoaW5nIGEgbWlzc2luZwppZCBtdXN0IGZhaWwgbG91ZGx5IHdpdGggYEZvcmdlRXJyb3I6Ok5vdEZvdW5kYC4AAAAAAAl0b3VjaF90dGwAAAAAAAABAAAAAAAAAAtwcm9wb3NhbF9pZAAAAAAGAAAAAQAAA+kAAAACAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAADtSZW1vdmUgYGZyb21gJ3MgYWN0aXZlIGRlbGVnYXRpb24sIHJlc3RvcmluZyBkaXJlY3Qgdm90aW5nLgAAAAAKdW5kZWxlZ2F0ZQAAAAAAAQAAAAAAAAAEZnJvbQAAABMAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
+        "AAAAAAAAAAAAAAAHdXBncmFkZQAAAAADAAAAAAAAAAVhZG1pbgAAAAAAABMAAAAAAAAACXdhc21faGFzaAAAAAAAA+4AAAAgAAAAAAAAAA50YXJnZXRfdmVyc2lvbgAAAAAABAAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAH9WZXRvIGEgc3VjY2VlZGVkLCB1bmV4ZWN1dGVkIHByb3Bvc2FsLiBSZXF1aXJlcyBndWFyZGlhbiBhdXRob3JpemF0aW9uIGFuZApmb3JmZWl0cyBhbnkgcG9zdGVkIGJvbmQgdG8gdGhlIGNvbmZpZ3VyZWQgdHJlYXN1cnkuAAAAAA12ZXRvX3Byb3Bvc2FsAAAAAAAAAQAAAAAAAAALcHJvcG9zYWxfaWQAAAAABgAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAJRDYXN0IGEgdm90ZSBvbiBhbiBhY3RpdmUgcHJvcG9zYWwuCgpSZXF1aXJlcyB0aGUgdm90ZXIuIEVhY2ggdm90ZXIgbWF5IHZvdGUgZXhhY3RseSBvbmNlOyB2b3RpbmcgaXMgY2xvc2VkCm9uY2UgdGhlIGRlYWRsaW5lIChgdm90aW5nX2VuZHNgKSBwYXNzZXMuAAAABHZvdGUAAAADAAAAAAAAAAtwcm9wb3NhbF9pZAAAAAAGAAAAAAAAAAV2b3RlcgAAAAAAABMAAAAAAAAAB3N1cHBvcnQAAAAAAQAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAAAAAAAIhDYXN0IGFuIGFic3RhaW4gdm90ZS4gQWJzdGFpbnMgY291bnQgdG93YXJkIHBhcnRpY2lwYXRpb24gYW5kIHJldGFpbgp0aGUgcmVjb3JkZWQgdm90aW5nIHdlaWdodCwgYnV0IGRvIG5vdCBjaGFuZ2UgZWl0aGVyIG91dGNvbWUgdGFsbHkuAAAADHZvdGVfYWJzdGFpbgAAAAIAAAAAAAAAC3Byb3Bvc2FsX2lkAAAAAAYAAAAAAAAABXZvdGVyAAAAAAAAEwAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
@@ -1045,6 +1063,7 @@ export class Client extends ContractClient {
     vote: this.txFromJSON<Result<void>>,
         execute: this.txFromJSON<Result<void>>,
         propose: this.txFromJSON<Result<u64>>,
+        upgrade: this.txFromJSON<Result<void>>,
         delegate: this.txFromJSON<Result<void>>,
         has_voted: this.txFromJSON<Result<boolean>>,
         touch_ttl: this.txFromJSON<Result<void>>,
@@ -1065,6 +1084,7 @@ export class Client extends ContractClient {
         get_bond_config: this.txFromJSON<Result<BondConfig>>,
         get_vote_reason: this.txFromJSON<Option<Buffer>>,
         set_vote_reason: this.txFromJSON<Result<void>>,
+        storage_version: this.txFromJSON<u32>,
         get_dependencies: this.txFromJSON<Result<DependencyView>>,
         get_vote_receipt: this.txFromJSON<Result<VoteReceipt>>,
         get_voter_weight: this.txFromJSON<Result<i128>>,
@@ -1085,6 +1105,7 @@ export class Client extends ContractClient {
         revise_vote_to_abstain: this.txFromJSON<Result<void>>,
         set_governance_address: this.txFromJSON<Result<void>>,
         get_vote_revision_count: this.txFromJSON<Result<u32>>,
+        initialize_upgrade_admin: this.txFromJSON<Result<void>>,
         accept_governance_address: this.txFromJSON<Result<void>>,
         get_active_proposal_count: this.txFromJSON<u32>,
         get_proposals_by_proposer: this.txFromJSON<Result<ProposalIdsPage>>,

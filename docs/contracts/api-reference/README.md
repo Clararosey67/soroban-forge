@@ -7,11 +7,11 @@ Regenerate with `node scripts/generate-contract-api-reference.mjs`; CI runs the 
 
 | Contract | Crate | Entrypoints | Reference |
 | -------- | ----- | ----------- | --------- |
-| Escrow | `soroban-forge-escrow` | 49 | [escrow.md](./escrow.md) |
-| Vesting | `soroban-forge-vesting` | 28 | [vesting.md](./vesting.md) |
-| Multi-Sig Wallet | `soroban-forge-multi-sig-wallet` | 48 | [multisig.md](./multisig.md) |
-| DAO Governance | `soroban-forge-dao-governance` | 55 | [dao.md](./dao.md) |
-| Subscription Payments | `soroban-forge-subscription-payments` | 45 | [subscription.md](./subscription.md) |
-| Marketplace Royalties | `soroban-forge-marketplace-royalties` | 45 | [marketplace.md](./marketplace.md) |
+| Escrow | `soroban-forge-escrow` | 52 | [escrow.md](./escrow.md) |
+| Vesting | `soroban-forge-vesting` | 31 | [vesting.md](./vesting.md) |
+| Multi-Sig Wallet | `soroban-forge-multi-sig-wallet` | 51 | [multisig.md](./multisig.md) |
+| DAO Governance | `soroban-forge-dao-governance` | 58 | [dao.md](./dao.md) |
+| Subscription Payments | `soroban-forge-subscription-payments` | 48 | [subscription.md](./subscription.md) |
+| Marketplace Royalties | `soroban-forge-marketplace-royalties` | 48 | [marketplace.md](./marketplace.md) |
 
-Total: 270 entrypoints across 6 contracts.
+Total: 288 entrypoints across 6 contracts.

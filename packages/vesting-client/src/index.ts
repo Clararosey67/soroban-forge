@@ -532,6 +532,11 @@ export interface Client {
   revoke: ({schedule_id}: {schedule_id: u64}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
+   * Construct and simulate a upgrade transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  upgrade: ({admin, wasm_hash, target_version}: {admin: string, wasm_hash: Buffer, target_version: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a claim_for transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Claim for an explicit beneficiary, including a frozen former balance.
    */
@@ -631,6 +636,11 @@ export interface Client {
    * Alias for [`preview_claimable`](Self::preview_claimable).
    */
   preview_tranche: ({schedule_id}: {schedule_id: u64}, options?: MethodOptions) => Promise<AssembledTransaction<Result<TranchePreview>>>
+
+  /**
+   * Construct and simulate a storage_version transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  storage_version: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
 
   /**
    * Construct and simulate a claimable_tranche transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -775,6 +785,11 @@ export interface Client {
   revoke_tranche_schedule: ({schedule_id}: {schedule_id: u64}, options?: MethodOptions) => Promise<AssembledTransaction<Result<i128>>>
 
   /**
+   * Construct and simulate a initialize_upgrade_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  initialize_upgrade_admin: ({admin}: {admin: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a schedules_for_beneficiary transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * List schedule IDs in creation order for the current beneficiary.
    */
@@ -842,6 +857,7 @@ export class Client extends ContractClient {
         "AAAAAAAAAPhSZWFkIHRoZSBjdXJyZW50IGxpZmVjeWNsZSBzdGF0dXMgKHJlYWQtb25seSB2aWV3KS4KClRoZSBzdGF0dXMgaXMgZGVyaXZlZCBmcm9tIHRoZSBsZWRnZXIgdGltZSBhbmQgY2xhaW1lZCBhbW91bnQgcmF0aGVyCnRoYW4gdGhlIHN0b3JlZCBmaWVsZCwgc28gaXQgaXMgYWx3YXlzIGN1cnJlbnQgYmV0d2VlbiBjbGFpbXMuIEEKcmV2b2tlZCBzY2hlZHVsZSByZXBvcnRzIGBSZXZva2VkYCByZWdhcmRsZXNzIG9mIGxlZGdlciB0aW1lLgAAAApnZXRfc3RhdHVzAAAAAAABAAAAAAAAAAtzY2hlZHVsZV9pZAAAAAAGAAAAAQAAA+kAAAfQAAAADVZlc3RpbmdTdGF0dXMAAAAAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAAF9SZWFkIHRoZSBmdWxsIHRyYW5jaGUgc2NoZWR1bGUgcmVjb3JkLCB1bmxvY2sgdGFibGUgaW5jbHVkZWQKKHJlYWQtb25seSB2aWV3OyBubyBzdGF0ZSBjaGFuZ2UpLgAAAAAUZ2V0X3RyYW5jaGVfc2NoZWR1bGUAAAABAAAAAAAAAAtzY2hlZHVsZV9pZAAAAAAGAAAAAQAAA+kAAAfQAAAAD1RyYW5jaGVTY2hlZHVsZQAAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAAD9SZWFkIHRoZSBmdWxsIGNsaWZmZWQtdHJhbmNoZSBzY2hlZHVsZSByZWNvcmQgKHJlYWQtb25seSB2aWV3KS4AAAAAHGdldF90cmFuY2hlX3Zlc3Rpbmdfc2NoZWR1bGUAAAABAAAAAAAAAAtzY2hlZHVsZV9pZAAAAAAGAAAAAQAAA+kAAAfQAAAAFlRyYW5jaGVWZXN0aW5nU2NoZWR1bGUAAAAAB9AAAAAKRm9yZ2VFcnJvcgAA",
+        "AAAAAAAAAAAAAAAYaW5pdGlhbGl6ZV91cGdyYWRlX2FkbWluAAAAAQAAAAAAAAAFYWRtaW4AAAAAAAATAAAAAQAAA+kAAAACAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAAEJSZWFkIHRoZSBjdXJyZW50bHkgcHJvcG9zZWQgcGVuZGluZyBiZW5lZmljaWFyeSBmb3IgYHNjaGVkdWxlX2lkYC4AAAAAABNwZW5kaW5nX2JlbmVmaWNpYXJ5AAAAAAEAAAAAAAAAC3NjaGVkdWxlX2lkAAAAAAYAAAABAAAD6QAAA+gAAAATAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAAVNSZWFkLW9ubHkgcHJldmlldyBvZiBjbGFpbWFibGUgdG9rZW5zIGFuZCBuZXh0IHVubG9jayB0aW1lc3RhbXAuCgpNYXRjaGVzIHRoZSBhbW91bnQgYGNsYWltYCB3b3VsZCB0cmFuc2ZlciBhdCB0aGUgc2FtZSBsZWRnZXIgdGltZS4KQ29tcGxldGVkIGFuZCByZXZva2VkIHNjaGVkdWxlcyByZXR1cm4gZG9jdW1lbnRlZCB0ZXJtaW5hbCB2YWx1ZXM6CmBuZXh0X3VubG9ja190aW1lc3RhbXA6IE5vbmVgLCB3aXRoIGBjbGFpbWFibGU6IDBgIGZvciBjb21wbGV0ZWQgc2NoZWR1bGVzCmFuZCB0aGUgcmVtYWluaW5nIGZyb3plbiBiYWxhbmNlIChvciBgMGApIGZvciByZXZva2VkIHNjaGVkdWxlcy4AAAAAEXByZXZpZXdfY2xhaW1hYmxlAAAAAAAAAQAAAAAAAAALc2NoZWR1bGVfaWQAAAAABgAAAAEAAAPpAAAH0AAAAA5UcmFuY2hlUHJldmlldwAAAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAADlBbGlhcyBmb3IgW2BwcmV2aWV3X2NsYWltYWJsZWBdKFNlbGY6OnByZXZpZXdfY2xhaW1hYmxlKS4AAAAAAAAPcHJldmlld190cmFuY2hlAAAAAAEAAAAAAAAAC3NjaGVkdWxlX2lkAAAAAAYAAAABAAAD6QAAB9AAAAAOVHJhbmNoZVByZXZpZXcAAAAAB9AAAAAKRm9yZ2VFcnJvcgAA",
@@ -852,7 +868,9 @@ export class Client extends ContractClient {
         "AAAAAAAAAz9SZXZva2UgYSB0cmFuY2hlIHNjaGVkdWxlIGJlZm9yZSBhbGwgdHJhbmNoZXMgaGF2ZSB1bmxvY2tlZCwgcmVmdW5kCnRoZSBsb2NrZWQgcmVtYWluZGVyIHRvIHRoZSBmdW5kZXIsIGFuZCBwZXJtYW5lbnRseSBzdG9wIGZ1cnRoZXIKdW5sb2Nrcy4KClRyYW5zaXRpb25zIGBMb2NrZWQgfCBWZXN0aW5nIC0+IFJldm9rZWRgLCBmcmVlemVzIHRoZSBjdW11bGF0aXZlCnVubG9ja2VkIGFtb3VudCBhdCB0aGUgcmV2b2NhdGlvbiBsZWRnZXIgdGltZXN0YW1wIGluCmByZXZva2VkX3VubG9ja2VkYCwgdHJhbnNmZXJzIGB0b3RhbF9hbW91bnQgLSByZXZva2VkX3VubG9ja2VkYCB0byB0aGUKZnVuZGVyIGJlZm9yZSB3cml0aW5nIHN0b3JhZ2UgKHRyYW5zZmVyLWJlZm9yZS1zdGF0ZSksIGFuZCByZWNvcmRzIHRoZQpyZWZ1bmRlZCBhbW91bnQgaW4gYHJlZnVuZGVkX2Ftb3VudGAuCgojIEVycm9ycwoKKiBbYEZvcmdlRXJyb3I6Ok5vdEZvdW5kYF0g4oCUIG5vIHRyYW5jaGUgc2NoZWR1bGUgd2l0aCB0aGlzIGlkLgoqIFtgRm9yZ2VFcnJvcjo6SW52YWxpZElucHV0YF0g4oCUIHRoZSBzY2hlZHVsZSBpcyBgQ29tcGxldGVkYCwgYWxyZWFkeQpgUmV2b2tlZGAsIG9yIGV2ZXJ5IHRyYW5jaGUgaGFzIGFscmVhZHkgdW5sb2NrZWQuCiogW2BGb3JnZUVycm9yOjpBcml0aG1ldGljT3ZlcmZsb3dgXSDigJQgY2hlY2tlZCBiYWxhbmNlIHN1YnRyYWN0aW9uCmZhaWxlZC4KKiBbYEZvcmdlRXJyb3I6OlRva2VuVHJhbnNmZXJGYWlsZWRgXSDigJQgdGhlIHRva2VuIGNvbnRyYWN0IHJlamVjdGVkCnRoZSByZWZ1bmQ7IHRoZSBzY2hlZHVsZSBpcyBsZWZ0IHVuY2hhbmdlZC4AAAAAF3Jldm9rZV90cmFuY2hlX3NjaGVkdWxlAAAAAAEAAAAAAAAAC3NjaGVkdWxlX2lkAAAAAAYAAAABAAAD6QAAAAsAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAAEBMaXN0IHNjaGVkdWxlIElEcyBpbiBjcmVhdGlvbiBvcmRlciBmb3IgdGhlIGN1cnJlbnQgYmVuZWZpY2lhcnkuAAAAGXNjaGVkdWxlc19mb3JfYmVuZWZpY2lhcnkAAAAAAAADAAAAAAAAAAtiZW5lZmljaWFyeQAAAAATAAAAAAAAAAZvZmZzZXQAAAAAAAQAAAAAAAAABWxpbWl0AAAAAAAABAAAAAEAAAPpAAAD6gAAAAYAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAADxMaXN0IHNjaGVkdWxlIElEcyBpbiBjcmVhdGlvbiBvcmRlciBmb3IgdGhlIHJlY29yZGVkIGZ1bmRlci4AAAAUc2NoZWR1bGVzX2Zvcl9mdW5kZXIAAAADAAAAAAAAAAZmdW5kZXIAAAAAABMAAAAAAAAABm9mZnNldAAAAAAABAAAAAAAAAAFbGltaXQAAAAAAAAEAAAAAQAAA+kAAAPqAAAABgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
+        "AAAAAAAAAAAAAAAPc3RvcmFnZV92ZXJzaW9uAAAAAAAAAAABAAAABA==",
         "AAAAAAAAAOdFeHRlbmQgdGhlIHBlcnNpc3RlbnQgVFRMIG9mIGEgc2NoZWR1bGUgd2l0aG91dCBjaGFuZ2luZyBpdHMgYnVzaW5lc3MKc3RhdGUgKHBlcm1pc3Npb25sZXNzIGtlZXBlciBlbnRyeXBvaW50KS4gQ292ZXJzIGxpbmVhciBhbmQgdHJhbmNoZQpzY2hlZHVsZXMgb2YgZWl0aGVyIHN0b3JhZ2UgZ2VuZXJhdGlvbjsgYW4gdW5rbm93biBvciBleHBpcmVkIGlkIGlzCltgRm9yZ2VFcnJvcjo6Tm90Rm91bmRgXS4AAAAACXRvdWNoX3R0bAAAAAAAAAEAAAAAAAAAC3NjaGVkdWxlX2lkAAAAAAYAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
+        "AAAAAAAAAAAAAAAHdXBncmFkZQAAAAADAAAAAAAAAAVhZG1pbgAAAAAAABMAAAAAAAAACXdhc21faGFzaAAAAAAAA+4AAAAgAAAAAAAAAA50YXJnZXRfdmVyc2lvbgAAAAAABAAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAABQAAAAAAAAAAAAAAGUJlbmVmaWNpYXJ5UmVhc3NpZ25lZEZyb20AAAAAAAABAAAAG2JlbmVmaWNpYXJ5X3JlYXNzaWduZWRfZnJvbQAAAAAFAAAAAAAAAAtzY2hlZHVsZV9pZAAAAAAGAAAAAQAAAAAAAAALYmVuZWZpY2lhcnkAAAAAEwAAAAEAAAAAAAAAD25ld19iZW5lZmljaWFyeQAAAAATAAAAAAAAAAAAAAAQdmVzdGVkX3VuY2xhaW1lZAAAAAsAAAAAAAAAAAAAABJyZWFzc2lnbm1lbnRfY291bnQAAAAAAAQAAAAAAAAAAg==",
         "AAAABQAAAAAAAAAAAAAAF0JlbmVmaWNpYXJ5UmVhc3NpZ25lZFRvAAAAAAEAAAAZYmVuZWZpY2lhcnlfcmVhc3NpZ25lZF90bwAAAAAAAAUAAAAAAAAAC3NjaGVkdWxlX2lkAAAAAAYAAAABAAAAAAAAAAtiZW5lZmljaWFyeQAAAAATAAAAAQAAAAAAAAAPb2xkX2JlbmVmaWNpYXJ5AAAAABMAAAAAAAAAAAAAABB2ZXN0ZWRfdW5jbGFpbWVkAAAACwAAAAAAAAAAAAAAEnJlYXNzaWdubWVudF9jb3VudAAAAAAABAAAAAAAAAAC",
         "AAAABQAAAAAAAAAAAAAAFVJlYXNzaWdubWVudENhbmNlbGxlZAAAAAAAAAEAAAAWcmVhc3NpZ25tZW50X2NhbmNlbGxlZAAAAAAAAwAAAAAAAAALc2NoZWR1bGVfaWQAAAAABgAAAAEAAAAAAAAABmZ1bmRlcgAAAAAAEwAAAAEAAAAAAAAAE3BlbmRpbmdfYmVuZWZpY2lhcnkAAAAAEwAAAAAAAAAC",
@@ -869,6 +887,7 @@ export class Client extends ContractClient {
   public readonly fromJSON = {
     claim: this.txFromJSON<Result<i128>>,
         revoke: this.txFromJSON<Result<void>>,
+        upgrade: this.txFromJSON<Result<void>>,
         claim_for: this.txFromJSON<Result<i128>>,
         claimable: this.txFromJSON<Result<i128>>,
         touch_ttl: this.txFromJSON<Result<void>>,
@@ -879,6 +898,7 @@ export class Client extends ContractClient {
         refund_revoked: this.txFromJSON<Result<i128>>,
         create_schedule: this.txFromJSON<Result<u64>>,
         preview_tranche: this.txFromJSON<Result<TranchePreview>>,
+        storage_version: this.txFromJSON<u32>,
         claimable_tranche: this.txFromJSON<Result<i128>>,
         preview_claimable: this.txFromJSON<Result<TranchePreview>>,
         accept_reassignment: this.txFromJSON<Result<void>>,
@@ -892,6 +912,7 @@ export class Client extends ContractClient {
         create_schedules_batch: this.txFromJSON<Result<Array<u64>>>,
         create_tranche_schedule: this.txFromJSON<Result<u64>>,
         revoke_tranche_schedule: this.txFromJSON<Result<i128>>,
+        initialize_upgrade_admin: this.txFromJSON<Result<void>>,
         schedules_for_beneficiary: this.txFromJSON<Result<Array<u64>>>,
         get_tranche_vesting_schedule: this.txFromJSON<Result<TrancheVestingSchedule>>,
         create_tranche_vesting_schedule: this.txFromJSON<Result<u64>>

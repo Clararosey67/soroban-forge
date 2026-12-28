@@ -5,7 +5,7 @@
 - **Contract**: `soroban-forge-vesting`
 - **Crate**: `crates/vesting`
 - **Spec**: `packages/typescript-sdk/src/abi-fixtures/vesting.json` (`soroban-forge/contract-abi@1`)
-- **Entrypoints**: 28
+- **Entrypoints**: 31
 
 See also the [Vesting guide](../vesting.md) and the [API reference index](./README.md).
 
@@ -113,6 +113,12 @@ See also the [Vesting guide](../vesting.md) and the [API reference index](./READ
 - **Returns**: `result<udt:TrancheVestingSchedule,udt:ForgeError>`
 - **Errors**: `TrancheVestingSchedule`, `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
+### `initialize_upgrade_admin`
+
+- **Args**: `admin`: `address`
+- **Returns**: `result<void,udt:ForgeError>`
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
+
 ### `pending_beneficiary`
 
 - **Args**: `schedule_id`: `u64`
@@ -173,9 +179,21 @@ See also the [Vesting guide](../vesting.md) and the [API reference index](./READ
 - **Returns**: `result<vec<u64>,udt:ForgeError>`
 - **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
+### `storage_version`
+
+- **Args**: None
+- **Returns**: `u32`
+- **Errors**: None (function does not return a `Result`)
+
 ### `touch_ttl`
 
 - **Args**: `schedule_id`: `u64`
+- **Returns**: `result<void,udt:ForgeError>`
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
+
+### `upgrade`
+
+- **Args**: `admin`: `address`, `wasm_hash`: `bytesN`, `target_version`: `u32`
 - **Returns**: `result<void,udt:ForgeError>`
 - **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 

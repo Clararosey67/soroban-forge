@@ -527,6 +527,11 @@ export interface Client {
   resolve: ({escrow_id, in_favor_of_seller}: {escrow_id: u64, in_favor_of_seller: boolean}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
+   * Construct and simulate a upgrade transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  upgrade: ({admin, wasm_hash, target_version}: {admin: string, wasm_hash: Buffer, target_version: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a ttl_info transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Return the remaining ledger count before the escrow record expires.
    *
@@ -733,6 +738,11 @@ export interface Client {
   request_release: ({escrow_id, amount}: {escrow_id: u64, amount: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 
   /**
+   * Construct and simulate a storage_version transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  storage_version: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
+
+  /**
    * Construct and simulate a register_arbiter transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Register `arbiter` in the external arbiter registry. The arbiter
    * authorizes their own registration, so nobody can enrol (or be made
@@ -852,6 +862,11 @@ export interface Client {
   escrows_for_participant: ({participant, cursor, limit}: {participant: string, cursor: u32, limit: u32}, options?: MethodOptions) => Promise<AssembledTransaction<ParticipantEscrowsPage>>
 
   /**
+   * Construct and simulate a initialize_upgrade_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  initialize_upgrade_admin: ({admin}: {admin: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a create_escrow_with_review transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Create an escrow with its own review window: how long the buyer has
    * to dispute after the seller requests release. Buyer-authorized, like
@@ -966,6 +981,7 @@ export class Client extends ContractClient {
         "AAAAAAAAAExFdmVyeSBtaWxlc3RvbmUgb2YgYSBtaWxlc3RvbmUgZXNjcm93IHdpdGggaXRzIGFtb3VudCwgZGVhZGxpbmUsIGFuZCBzdGF0dXMuAAAADmdldF9taWxlc3RvbmVzAAAAAAABAAAAAAAAAAllc2Nyb3dfaWQAAAAAAAAGAAAAAQAAA+kAAAPqAAAH0AAAAAlNaWxlc3RvbmUAAAAAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAADFUaGUgcGVuZGluZyByZWxlYXNlIHJlcXVlc3Qgb2YgYW4gZXNjcm93LCBpZiBhbnkuAAAAAAAAE2dldF9yZWxlYXNlX3JlcXVlc3QAAAAAAQAAAAAAAAAJZXNjcm93X2lkAAAAAAAABgAAAAEAAAPoAAAH0AAAAA5SZWxlYXNlUmVxdWVzdAAA",
         "AAAAAAAAADhSZWFkIHRoZSBjdXJyZW50IGxpZmVjeWNsZSBzdGF0dXMgb2YgZWl0aGVyIHJlY29yZCBraW5kLgAAAApnZXRfc3RhdHVzAAAAAAABAAAAAAAAAAllc2Nyb3dfaWQAAAAAAAAGAAAAAQAAA+kAAAfQAAAADEVzY3Jvd1N0YXR1cwAAB9AAAAAKRm9yZ2VFcnJvcgAA",
+        "AAAAAAAAAAAAAAAYaW5pdGlhbGl6ZV91cGdyYWRlX2FkbWluAAAAAQAAAAAAAAAFYWRtaW4AAAAAAAATAAAAAQAAA+kAAAACAAAH0AAAAApGb3JnZUVycm9yAAA=",
         "AAAAAAAAAC9XaGV0aGVyIGBhcmJpdGVyYCBpcyBjdXJyZW50bHkgaW4gdGhlIHJlZ2lzdHJ5LgAAAAAVaXNfYXJiaXRlcl9yZWdpc3RlcmVkAAAAAAAAAQAAAAAAAAAHYXJiaXRlcgAAAAATAAAAAQAAAAE=",
         "AAAAAAAAAEZSZWFkLW9ubHkgZGVwb3NpdCBwcmVmbGlnaHQ7IHRoaXMgZnVuY3Rpb24gcGVyZm9ybXMgbm8gc3RvcmFnZSB3cml0ZXMuAAAAAAARcHJlZmxpZ2h0X2RlcG9zaXQAAAAAAAABAAAAAAAAAAllc2Nyb3dfaWQAAAAAAAAGAAAAAQAAB9AAAAAQRGVwb3NpdFByZWZsaWdodA==",
         "AAAAAAAAAMRSZWZ1bmQgdGhlIGJ1eWVyLgoKUHJlLWRlYWRsaW5lOiBzZWxsZXIgYXV0aG9yaXplcyAodm9sdW50YXJ5IHJlZnVuZCkuIFBvc3QtZGVhZGxpbmU6CmJ1eWVyIGF1dGhvcml6ZXMgKHJlY2xhaW0gb2YgdW5mdWxmaWxsZWQgZnVuZHMpLiBSZWZ1bmRzIG9ubHkgdGhlCioqcmVtYWluaW5nKiogYmFsYW5jZSAoYGFtb3VudCAtIHJlbGVhc2VkYCkuAAAABnJlZnVuZAAAAAAAAQAAAAAAAAAJZXNjcm93X2lkAAAAAAAABgAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
@@ -985,8 +1001,10 @@ export class Client extends ContractClient {
         "AAAAAAAAAMFSZXNvbHZlIGEgYmFza2V0IGRpc3B1dGU6IGFyYml0ZXIgb25seSwgZmluYWwsIG9uZSBkaXJlY3Rpb24gZm9yIGV2ZXJ5CmxlZy4gUGF5b3V0IGdvZXMgdGhyb3VnaCB0aGUgc2FtZSBsb29wIGFzIGByZWxlYXNlX2Jhc2tldGAsIHNvIGEKcmVzb2x2ZSBjYW4gbmV2ZXIgc2V0dGxlIGxlZ3MgZGlmZmVyZW50bHkgdGhhbiBhIHJlbGVhc2UuAAAAAAAADnJlc29sdmVfYmFza2V0AAAAAAACAAAAAAAAAAllc2Nyb3dfaWQAAAAAAAAGAAAAAAAAABJpbl9mYXZvcl9vZl9zZWxsZXIAAAAAAAEAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAAgNSZXNvbHZlIGEgZGlzcHV0ZSBieSBzcGxpdHRpbmcgdGhlIGVzY3Jvd2VkIGFtb3VudCBiZXR3ZWVuIHRoZSBzZWxsZXIKYW5kIGJ1eWVyIGFjY29yZGluZyB0byBgc2VsbGVyX2Jwc2Agb3V0IG9mIDEwXzAwMCwgYWZ0ZXIgZGVkdWN0aW5nIHRoZQplc2Nyb3cncyBhcmJpdGVyIGZlZSBmcm9tIHRoZSByZW1haW5pbmcgYmFsYW5jZS4KClRoZSBkaXN0cmlidXRhYmxlIGJhbGFuY2UgaXMgYHJlbWFpbmluZyAtIGFyYml0ZXJfZmVlYDsgdGhlIHNlbGxlcgpzaGFyZSBpcyBmbG9vcmVkIGF0IGBkaXN0cmlidXRhYmxlICogc2VsbGVyX2JwcyAvIDEwXzAwMGAgYW5kIHRoZQpyZW1haW5kZXIgc3RheXMgd2l0aCB0aGUgYnV5ZXIuIGBzZWxsZXJfYnBzID09IDBgIHJlc29sdmVzIHRvIGEKYnV5ZXItb25seSByZWZ1bmQgYW5kIGBzZWxsZXJfYnBzID09IDEwXzAwMGAgcmVzb2x2ZXMgdG8gYSBmdWxsIHNlbGxlcgpwYXlvdXQuIEEgZmFpbGVkIHBheW91dCByb2xscyBiYWNrIHRoZSB3aG9sZSBpbnZvY2F0aW9uLgAAAAANcmVzb2x2ZV9zcGxpdAAAAAAAAAIAAAAAAAAACWVzY3Jvd19pZAAAAAAAAAYAAAAAAAAACnNlbGxlcl9icHMAAAAAAAQAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAACtUaGUgcmV2aWV3IHdpbmRvdyBvZiBhbiBlc2Nyb3csIGluIHNlY29uZHMuAAAAAA1yZXZpZXdfcGVyaW9kAAAAAAAAAQAAAAAAAAAJZXNjcm93X2lkAAAAAAAABgAAAAEAAAAG",
+        "AAAAAAAAAAAAAAAPc3RvcmFnZV92ZXJzaW9uAAAAAAAAAAABAAAABA==",
         "AAAAAAAAANlQZXJtaXNzaW9ubGVzcyBrZWVwZXI6IGJ1bXAgdGhlIGVzY3JvdyBlbnRyeSdzIFRUTCB3aXRob3V0IGNoYW5naW5nCmFueSBzdGF0ZS4gVGhlIGV4aXN0ZW5jZSBjaGVjayBpcyBkZWxpYmVyYXRlIOKAlCB0b3VjaGluZyBhIG1pc3NpbmcKaWQgbXVzdCBmYWlsIGxvdWRseSBzbyBhIGtlZXBlciBjYW4gZGlzdGluZ3Vpc2ggImV4dGVuZGVkIiBmcm9tCiJubyBzdWNoIGVzY3JvdyIuAAAAAAAACXRvdWNoX3R0bAAAAAAAAAEAAAAAAAAACWVzY3Jvd19pZAAAAAAAAAYAAAABAAAD6QAAAAIAAAfQAAAACkZvcmdlRXJyb3IAAA==",
         "AAAAAAAAALxSZXR1cm4gdGhlIHJlbWFpbmluZyBsZWRnZXIgY291bnQgYmVmb3JlIHRoZSBlc2Nyb3cgcmVjb3JkIGV4cGlyZXMuCgpgTm90Rm91bmRgIG1lYW5zIHRoZSBpZCBuZXZlciBleGlzdGVkIG9yIGl0cyBwZXJzaXN0ZW50IGVudHJ5IGlzCmFscmVhZHkgYXJjaGl2ZWQuIFRoaXMgdmlldyBwZXJmb3JtcyBubyBUVEwgZXh0ZW5zaW9uLgAAAAh0dGxfaW5mbwAAAAEAAAAAAAAACWVzY3Jvd19pZAAAAAAAAAYAAAABAAAD6QAAAAQAAAfQAAAACkZvcmdlRXJyb3IAAA==",
+        "AAAAAAAAAAAAAAAHdXBncmFkZQAAAAADAAAAAAAAAAVhZG1pbgAAAAAAABMAAAAAAAAACXdhc21faGFzaAAAAAAAA+4AAAAgAAAAAAAAAA50YXJnZXRfdmVyc2lvbgAAAAAABAAAAAEAAAPpAAAAAgAAB9AAAAAKRm9yZ2VFcnJvcgAA",
         "AAAABQAAAAAAAAAAAAAAEUFyYml0ZXJSZWdpc3RlcmVkAAAAAAAAAQAAABJhcmJpdGVyX3JlZ2lzdGVyZWQAAAAAAAEAAAAAAAAAB2FyYml0ZXIAAAAAEwAAAAEAAAAC",
         "AAAABQAAAAAAAAAAAAAADkFyYml0ZXJSZW1vdmVkAAAAAAABAAAAD2FyYml0ZXJfcmVtb3ZlZAAAAAABAAAAAAAAAAdhcmJpdGVyAAAAABMAAAABAAAAAg==",
         "AAAABQAAAAAAAAAAAAAAD0FyYml0ZXJSZXBsYWNlZAAAAAABAAAAEGFyYml0ZXJfcmVwbGFjZWQAAAADAAAAAAAAAAllc2Nyb3dfaWQAAAAAAAAGAAAAAQAAAAAAAAALb2xkX2FyYml0ZXIAAAAAEwAAAAAAAAAAAAAAC25ld19hcmJpdGVyAAAAABMAAAAAAAAAAg==",
@@ -1025,6 +1043,7 @@ export class Client extends ContractClient {
         dispute: this.txFromJSON<Result<void>>,
         release: this.txFromJSON<Result<void>>,
         resolve: this.txFromJSON<Result<void>>,
+        upgrade: this.txFromJSON<Result<void>>,
         ttl_info: this.txFromJSON<Result<u32>>,
         touch_ttl: this.txFromJSON<Result<void>>,
         get_basket: this.txFromJSON<Result<BasketEscrowData>>,
@@ -1049,6 +1068,7 @@ export class Client extends ContractClient {
         release_partial: this.txFromJSON<Result<void>>,
         replace_arbiter: this.txFromJSON<Result<void>>,
         request_release: this.txFromJSON<Result<u64>>,
+        storage_version: this.txFromJSON<u32>,
         register_arbiter: this.txFromJSON<Result<void>>,
         approve_milestone: this.txFromJSON<Result<void>>,
         execute_milestone: this.txFromJSON<Result<void>>,
@@ -1063,6 +1083,7 @@ export class Client extends ContractClient {
         request_release_basket: this.txFromJSON<Result<u64>>,
         create_milestone_escrow: this.txFromJSON<Result<u64>>,
         escrows_for_participant: this.txFromJSON<ParticipantEscrowsPage>,
+        initialize_upgrade_admin: this.txFromJSON<Result<void>>,
         create_escrow_with_review: this.txFromJSON<Result<u64>>,
         get_basket_action_summary: this.txFromJSON<Result<EscrowActionSummary>>,
         create_milestone_escrow_v2: this.txFromJSON<Result<u64>>,

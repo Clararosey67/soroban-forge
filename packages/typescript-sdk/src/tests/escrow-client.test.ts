@@ -207,6 +207,7 @@ test("ABI exposes the complete regenerated escrow function names", () => {
     "get_milestones",
     "get_release_request",
     "get_status",
+    "initialize_upgrade_admin",
     "is_arbiter_registered",
     "preflight_deposit",
     "refund",
@@ -226,8 +227,10 @@ test("ABI exposes the complete regenerated escrow function names", () => {
     "resolve_basket",
     "resolve_split",
     "review_period",
+    "storage_version",
     "touch_ttl",
     "ttl_info",
+    "upgrade",
   ].sort();
   const sortedActual = [...funcNames].sort();
   assert.deepEqual(

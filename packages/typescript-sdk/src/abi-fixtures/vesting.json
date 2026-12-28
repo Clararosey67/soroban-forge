@@ -271,6 +271,18 @@
       ]
     },
     {
+      "name": "initialize_upgrade_admin",
+      "inputs": [
+        {
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
       "name": "pending_beneficiary",
       "inputs": [
         {
@@ -415,11 +427,38 @@
       ]
     },
     {
+      "name": "storage_version",
+      "inputs": [],
+      "outputs": [
+        "u32"
+      ]
+    },
+    {
       "name": "touch_ttl",
       "inputs": [
         {
           "name": "schedule_id",
           "type": "u64"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "upgrade",
+      "inputs": [
+        {
+          "name": "admin",
+          "type": "address"
+        },
+        {
+          "name": "wasm_hash",
+          "type": "bytesN"
+        },
+        {
+          "name": "target_version",
+          "type": "u32"
         }
       ],
       "outputs": [
