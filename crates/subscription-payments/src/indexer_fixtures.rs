@@ -51,7 +51,7 @@ fn generate() -> Value {
     let sac = env.register_stellar_asset_contract_v2(admin);
     let token = sac.address();
     let token_admin = StellarAssetClient::new(&env, &token);
-    let contract = env.register(SubscriptionPayments, ());
+    let contract = env.register(SubscriptionPayments, (&Address::generate(&env),));
     let client = SorobanForgeSubscriptionPaymentsClient::new(&env, &contract);
     let subscriber = Address::generate(&env);
     let provider = Address::generate(&env);

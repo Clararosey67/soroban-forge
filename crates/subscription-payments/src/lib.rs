@@ -274,11 +274,6 @@ mod migrations;
 
 #[contractclient(name = "SorobanForgeSubscriptionPaymentsClient")]
 pub trait SorobanForgeSubscriptionPayments {
-    /// Set the upgrade administrator during deployment setup.
-    fn initialize_upgrade_admin(
-        env: Env,
-        admin: Address,
-    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
     /// Migrate storage and replace this contract's WASM atomically.
     fn upgrade(
         env: Env,
@@ -286,6 +281,8 @@ pub trait SorobanForgeSubscriptionPayments {
         wasm_hash: soroban_sdk::BytesN<32>,
         target_version: u32,
     ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+    fn migrate(env: Env, admin: Address) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+    fn pending_upgrade(env: Env) -> Option<u32>;
     /// Return the current storage schema version (zero before setup).
     fn storage_version(env: Env) -> u32;
 
@@ -889,8 +886,12 @@ pub struct SubscriptionPayments;
 
 #[contractimpl]
 impl SubscriptionPayments {
-    pub fn initialize_upgrade_admin(env: Env, admin: Address) -> Result<(), ForgeError> {
-        soroban_forge_shared_utils::initialize_upgrade_admin(&env, &admin)
+    pub fn __constructor(env: Env, admin: Address) {
+        soroban_forge_shared_utils::initialize_upgrade_admin(&env, &admin).unwrap();
+    }
+
+    pub fn migrate(env: Env, admin: Address) -> Result<(), ForgeError> {
+        soroban_forge_shared_utils::migrate_contract(&env, &admin, migrations::migrate)
     }
 
     pub fn upgrade(
@@ -899,17 +900,15 @@ impl SubscriptionPayments {
         wasm_hash: soroban_sdk::BytesN<32>,
         target_version: u32,
     ) -> Result<(), ForgeError> {
-        soroban_forge_shared_utils::upgrade_contract(
-            &env,
-            &admin,
-            &wasm_hash,
-            target_version,
-            migrations::migrate,
-        )
+        soroban_forge_shared_utils::upgrade_contract(&env, &admin, &wasm_hash, target_version)
     }
 
     pub fn storage_version(env: Env) -> u32 {
         soroban_forge_shared_utils::storage_version(&env)
+    }
+
+    pub fn pending_upgrade(env: Env) -> Option<u32> {
+        soroban_forge_shared_utils::pending_target_version(&env)
     }
 
     /// Create a new subscription and return its stable id.
@@ -3106,7 +3105,7 @@ mod tests {
             let token_admin = StellarAssetClient::new(&env, &token);
             let token_client = TokenClient::new(&env, &token);
 
-            let contract_id = env.register(SubscriptionPayments, ());
+            let contract_id = env.register(SubscriptionPayments, (&Address::generate(&env),));
             let client = SorobanForgeSubscriptionPaymentsClient::new(&env, &contract_id);
             let accounts = TestAccounts::generate(&env);
 
@@ -3152,7 +3151,7 @@ mod tests {
         env.ledger().set_timestamp(START);
         let token = env.register(FailureToken, ());
         let token_client = FailureTokenClient::new(&env, &token);
-        let contract_id = env.register(SubscriptionPayments, ());
+        let contract_id = env.register(SubscriptionPayments, (&Address::generate(&env),));
         let client = SorobanForgeSubscriptionPaymentsClient::new(&env, &contract_id);
         let accounts = TestAccounts::generate(&env);
         token_client.mint(&accounts.user1, &10_000_i128);

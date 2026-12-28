@@ -260,11 +260,6 @@ mod migrations;
 
 #[contractclient(name = "SorobanForgeVestingClient")]
 pub trait SorobanForgeVesting {
-    /// Set the upgrade administrator during deployment setup.
-    fn initialize_upgrade_admin(
-        env: Env,
-        admin: Address,
-    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
     /// Migrate storage and replace this contract's WASM atomically.
     fn upgrade(
         env: Env,
@@ -272,6 +267,8 @@ pub trait SorobanForgeVesting {
         wasm_hash: soroban_sdk::BytesN<32>,
         target_version: u32,
     ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+    fn migrate(env: Env, admin: Address) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+    fn pending_upgrade(env: Env) -> Option<u32>;
     /// Return the current storage schema version (zero before setup).
     fn storage_version(env: Env) -> u32;
 
@@ -901,8 +898,12 @@ pub struct Vesting;
 
 #[contractimpl]
 impl Vesting {
-    pub fn initialize_upgrade_admin(env: Env, admin: Address) -> Result<(), ForgeError> {
-        soroban_forge_shared_utils::initialize_upgrade_admin(&env, &admin)
+    pub fn __constructor(env: Env, admin: Address) {
+        soroban_forge_shared_utils::initialize_upgrade_admin(&env, &admin).unwrap();
+    }
+
+    pub fn migrate(env: Env, admin: Address) -> Result<(), ForgeError> {
+        soroban_forge_shared_utils::migrate_contract(&env, &admin, migrations::migrate)
     }
 
     pub fn upgrade(
@@ -911,17 +912,15 @@ impl Vesting {
         wasm_hash: soroban_sdk::BytesN<32>,
         target_version: u32,
     ) -> Result<(), ForgeError> {
-        soroban_forge_shared_utils::upgrade_contract(
-            &env,
-            &admin,
-            &wasm_hash,
-            target_version,
-            migrations::migrate,
-        )
+        soroban_forge_shared_utils::upgrade_contract(&env, &admin, &wasm_hash, target_version)
     }
 
     pub fn storage_version(env: Env) -> u32 {
         soroban_forge_shared_utils::storage_version(&env)
+    }
+
+    pub fn pending_upgrade(env: Env) -> Option<u32> {
+        soroban_forge_shared_utils::pending_target_version(&env)
     }
 
     /// Create a new vesting schedule and return its stable id.

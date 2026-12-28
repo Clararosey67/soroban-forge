@@ -48,7 +48,7 @@ fn capture(env: &Env, contract: &Address, events: &mut Vec<Value>) {
 fn generate() -> Value {
     let env = Env::default();
     env.mock_all_auths();
-    let contract = env.register(Vesting, ());
+    let contract = env.register(Vesting, (&Address::generate(&env),));
     let client = SorobanForgeVestingClient::new(&env, &contract);
     let accounts = TestAccounts::generate(&env);
     let funder = accounts.user1;

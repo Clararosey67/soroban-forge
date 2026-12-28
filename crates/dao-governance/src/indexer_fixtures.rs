@@ -51,7 +51,7 @@ fn generate() -> Value {
     let admin = Address::generate(&env);
     let sac = env.register_stellar_asset_contract_v2(admin);
     let token = sac.address();
-    let contract = env.register(DaoGovernance, ());
+    let contract = env.register(DaoGovernance, (&Address::generate(&env),));
     let client = SorobanForgeDaoGovernanceClient::new(&env, &contract);
     let accounts = TestAccounts::generate(&env);
     client.initialize(&token);

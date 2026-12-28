@@ -1,23 +1,24 @@
 # Contract Upgrade and Migration Framework
 
-All six Soroban Forge contracts expose the same upgrade interface:
+All five externally administered contracts expose the same upgrade interface:
 
-- `initialize_upgrade_admin(admin)` records the immutable upgrade administrator
-  and initializes the storage schema at version `1`.
+- Contract deployment supplies the immutable upgrade administrator as a
+  constructor argument and initializes the storage schema at version `1`.
 - `storage_version()` reports the current schema version, or `0` before setup.
 - `upgrade(admin, wasm_hash, target_version)` authenticates the administrator,
-  runs every migration from the current version to the requested version in
-  ascending order, updates the current contract WASM, and returns atomically.
+  schedules the target version, and updates the contract WASM.
+- `migrate(admin)` runs the migrations compiled into the upgraded code.
+
+The multi-sig wallet uses its owner set and configured threshold for both
+`upgrade` and `migrate`; it has no single upgrade administrator.
 
 ## Deployment and authority
 
-The administrator address must authorize `initialize_upgrade_admin`. Include
-that call in the deployment transaction before the contract is exposed or used.
-The framework intentionally does not infer an administrator from a permissionless
-first call, from a contract's unrelated business roles, or from the caller of an
-upgrade. The recorded administrator is immutable. A second initialization is
-rejected with `AlreadyInitialized`; loss of the admin key means the instance
-cannot be upgraded.
+The administrator address is supplied to the contract constructor atomically
+with deployment. Deployment tooling must pass it; a separate permissionless
+`initialize_upgrade_admin` entrypoint is not available. The recorded
+administrator is immutable; loss of the admin key means the instance cannot be
+upgraded.
 
 Contracts already deployed without an upgrade administrator cannot securely
 retrofit one through a later permissionless initialization call: whoever calls
@@ -54,12 +55,22 @@ pass the existing schema version as `target_version`.
 
 ## Rollback behavior
 
-Migration writes, version updates, and `update_current_contract_wasm` occur in
-one Soroban invocation. If any migration or the WASM update fails, return the
-error and Soroban rolls back the invocation, including all earlier migration
-writes and version increments. Migration functions must therefore return errors
-instead of swallowing failures, and should avoid relying on external effects
-that are not part of Soroban transaction rollback.
+Upgrade and migration are intentionally two invocations:
+
+1. The old code validates authorization, records a pending target version, and
+   schedules the new executable.
+2. After the upgrade invocation commits, code in the new WASM executes
+   `migrate` and runs migrations known only to that new code.
+
+Between calls, `storage_version()` remains old and `pending_target_version`
+is available. The executable may already be new, so deployments should pause
+calls that depend on the target schema and complete migration promptly.
+
+Each migration invocation is atomic. If a step fails, Soroban rolls back that
+invocation's migration writes and version increments; the pending target
+remains so the failure can be investigated and retried or deliberately
+cancelled by an authorized administrator. An upgrade that has not yet been
+migrated must not be treated as complete from the storage-version perspective.
 
 ## Release checklist
 

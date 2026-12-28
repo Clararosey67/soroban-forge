@@ -47,7 +47,7 @@ fn generate() -> Value {
     let admin = Address::generate(&env);
     let sac = env.register_stellar_asset_contract_v2(admin);
     let token = sac.address();
-    let contract = env.register(MarketplaceRoyalties, ());
+    let contract = env.register(MarketplaceRoyalties, (&Address::generate(&env),));
     let client = SorobanForgeMarketplaceRoyaltiesClient::new(&env, &contract);
     let accounts = TestAccounts::generate(&env);
     let collection = accounts.arbiter;

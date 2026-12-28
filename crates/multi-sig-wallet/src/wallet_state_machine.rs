@@ -163,7 +163,7 @@ fn run_trace(trace: &[Action]) -> Result<(), TestCaseError> {
     let token = env
         .register_stellar_asset_contract_v2(Address::generate(&env))
         .address();
-    let contract = env.register(MultiSigWallet, ());
+    let contract = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
     let target = env.register(MockTarget, ());
     let client = SorobanForgeMultiSigWalletClient::new(&env, &contract);
     client.initialize(

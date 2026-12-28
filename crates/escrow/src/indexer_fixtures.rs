@@ -184,7 +184,7 @@ fn rig() -> (Env, Address, Address) {
     let sac = env.register_stellar_asset_contract_v2(admin.clone());
     let token = sac.address();
 
-    let escrow = env.register(Escrow, ());
+    let escrow = env.register(Escrow, (&Address::generate(&env),));
     (env, escrow, token)
 }
 
