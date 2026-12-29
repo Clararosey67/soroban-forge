@@ -571,7 +571,7 @@ fn subscribe_to_plan_requires_subscriber_auth() {
     let admin2 = Address::generate(&env2);
     let sac2 = env2.register_stellar_asset_contract_v2(admin2);
     let token2 = sac2.address();
-    let contract_id2 = env2.register(SubscriptionPayments, ());
+    let contract_id2 = env2.register(SubscriptionPayments, (&Address::generate(&env2),));
     let provider2 = Address::generate(&env2);
     let subscriber2 = Address::generate(&env2);
     // Create the plan in env2 with mocking...

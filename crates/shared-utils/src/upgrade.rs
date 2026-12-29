@@ -84,19 +84,7 @@ pub fn begin_upgrade(
     target_version: u32,
 ) -> Result<(), ForgeError> {
     require_upgrade_admin(env, admin)?;
-    let current = storage_version(env);
-    if current == 0 {
-        return Err(ForgeError::NotInitialized);
-    }
-    if target_version < current || target_version - current > MAX_MIGRATION_STEPS {
-        return Err(ForgeError::InvalidInput);
-    }
-
-    let pending_key = storage_key(env, PENDING_TARGET_FIELD);
-    env.storage().instance().set(&pending_key, &target_version);
-    env.deployer()
-        .update_current_contract(ContractExecutable::Wasm(wasm_hash.clone()));
-    Ok(())
+    schedule_upgrade(env, wasm_hash, target_version)
 }
 
 /// Schedule an upgrade whose authorization is enforced by the contract
@@ -130,21 +118,12 @@ pub fn pending_target_version(env: &Env) -> Option<u32> {
 }
 
 /// Run migrations using code in the upgraded contract, after authorization.
-pub fn migrate_contract<F>(
-    env: &Env,
-    admin: &Address,
-    mut migrate_step: F,
-) -> Result<(), ForgeError>
+pub fn migrate_contract<F>(env: &Env, admin: &Address, migrate_step: F) -> Result<(), ForgeError>
 where
     F: FnMut(&Env, u32) -> Result<(), ForgeError>,
 {
     require_upgrade_admin(env, admin)?;
-    let target = pending_target_version(env).ok_or(ForgeError::InvalidState)?;
-    run_migrations(env, target, &mut migrate_step)?;
-    env.storage()
-        .instance()
-        .remove(&storage_key(env, PENDING_TARGET_FIELD));
-    Ok(())
+    migrate_scheduled(env, migrate_step)
 }
 
 /// Run a scheduled upgrade using governance enforced by the calling contract.
@@ -160,13 +139,21 @@ where
     Ok(())
 }
 
-/// Clear a pending upgrade target after a migration failure has been
-/// deliberately abandoned.
+/// Abandon a pending migration, authorized by the upgrade administrator.
+/// Fails with `InvalidState` when none is pending.
 pub fn cancel_pending_upgrade(env: &Env, admin: &Address) -> Result<(), ForgeError> {
     require_upgrade_admin(env, admin)?;
-    env.storage()
-        .instance()
-        .remove(&storage_key(env, PENDING_TARGET_FIELD));
+    cancel_scheduled_upgrade(env)
+}
+
+/// Abandon a pending migration whose authorization is enforced by the
+/// calling contract. The executable stays as it is.
+pub fn cancel_scheduled_upgrade(env: &Env) -> Result<(), ForgeError> {
+    let pending_key = storage_key(env, PENDING_TARGET_FIELD);
+    if !env.storage().instance().has(&pending_key) {
+        return Err(ForgeError::InvalidState);
+    }
+    env.storage().instance().remove(&pending_key);
     Ok(())
 }
 
@@ -197,8 +184,7 @@ where
     Ok(())
 }
 
-/// Run migrations and replace the executing contract's WASM in the same
-/// Soroban invocation.
+/// Replace the executing contract's WASM, leaving migrations to the new code.
 pub fn upgrade_contract(
     env: &Env,
     admin: &Address,

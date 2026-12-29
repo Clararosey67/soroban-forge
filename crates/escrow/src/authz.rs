@@ -1421,7 +1421,7 @@ fn setup_milestone() -> (
     let token = sac.address();
     let token_admin = soroban_sdk::token::StellarAssetClient::new(&env, &token);
 
-    let contract_id = env.register(crate::Escrow, ());
+    let contract_id = env.register(crate::Escrow, (&soroban_sdk::Address::generate(&env),));
     let client = SorobanForgeEscrowClient::new(&env, &contract_id);
     let accounts = soroban_forge_test_utils::TestAccounts::generate(&env);
     token_admin.mint(&accounts.user1, &AMOUNT);

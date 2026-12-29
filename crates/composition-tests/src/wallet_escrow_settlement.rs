@@ -11,7 +11,7 @@ use soroban_forge_shared_utils::ForgeError;
 use soroban_forge_vesting::{
     CreateScheduleArgs, SorobanForgeVestingClient, Vesting, VestingStatus,
 };
-use soroban_sdk::testutils::Ledger as _;
+use soroban_sdk::testutils::{Address as _, Ledger as _};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, Env, IntoVal, Symbol};
 
 const START: u64 = 1_000_000;
@@ -187,7 +187,10 @@ fn wallet_funds_escrow_and_settles_through_royalties_atomically() {
     let (env, actors) = setup_composition_env(START);
     let (token_admin_id, token_id, token_admin, _token) = deploy_sac_token(&env);
 
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let escrow_id = env.register(Escrow, (&Address::generate(&env),));
     let escrow = SorobanForgeEscrowClient::new(&env, &escrow_id);
@@ -302,7 +305,10 @@ fn wallet_escrow_settlement_failure_rolls_back_and_retry_succeeds() {
     let (env, actors) = setup_composition_env(START);
     let (token_admin_id, token_id, token_admin, _token) = deploy_sac_token(&env);
 
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let escrow_id = env.register(Escrow, (&Address::generate(&env),));
     let escrow = SorobanForgeEscrowClient::new(&env, &escrow_id);
@@ -433,7 +439,10 @@ fn wallet_withdrawal_funds_disputed_escrow_and_settles_into_vesting() {
     let (env, actors) = setup_composition_env(START);
     let (token_admin_id, token_id, token_admin, _token) = deploy_sac_token(&env);
 
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let escrow_id = env.register(Escrow, (&Address::generate(&env),));
     let escrow = SorobanForgeEscrowClient::new(&env, &escrow_id);

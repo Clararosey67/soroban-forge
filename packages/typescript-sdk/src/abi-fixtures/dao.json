@@ -3,6 +3,16 @@
   "contract": "soroban-forge-dao-governance",
   "functions": [
     {
+      "name": "__constructor",
+      "inputs": [
+        {
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
       "name": "abstain_vote",
       "inputs": [
         {
@@ -46,6 +56,18 @@
         },
         {
           "name": "proposer",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "cancel_upgrade",
+      "inputs": [
+        {
+          "name": "admin",
           "type": "address"
         }
       ],
@@ -466,7 +488,7 @@
       ]
     },
     {
-      "name": "initialize_upgrade_admin",
+      "name": "migrate",
       "inputs": [
         {
           "name": "admin",
@@ -475,6 +497,13 @@
       ],
       "outputs": [
         "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "pending_upgrade",
+      "inputs": [],
+      "outputs": [
+        "option<u32>"
       ]
     },
     {

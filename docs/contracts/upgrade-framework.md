@@ -8,14 +8,20 @@ All five externally administered contracts expose the same upgrade interface:
 - `upgrade(admin, wasm_hash, target_version)` authenticates the administrator,
   schedules the target version, and updates the contract WASM.
 - `migrate(admin)` runs the migrations compiled into the upgraded code.
+- `pending_upgrade()` reports the target version while a migration is awaited.
+- `cancel_upgrade(admin)` abandons a pending migration.
 
-The multi-sig wallet uses its owner set and configured threshold for both
-`upgrade` and `migrate`; it has no single upgrade administrator.
+The multi-sig wallet uses its owner set and configured threshold for `upgrade`,
+`migrate` and `cancel_upgrade`; it has no single upgrade administrator. Its
+constructor takes `owners` and `threshold`. Passing an empty owner list with
+threshold `0` defers setup to `initialize`, which the first caller controls, so
+do that only when both calls run in one transaction.
 
 ## Deployment and authority
 
 The administrator address is supplied to the contract constructor atomically
-with deployment. Deployment tooling must pass it; a separate permissionless
+with deployment, and must sign it, so deploy from the administrator account.
+Deployment tooling must pass it; a separate permissionless
 `initialize_upgrade_admin` entrypoint is not available. The recorded
 administrator is immutable; loss of the admin key means the instance cannot be
 upgraded.
@@ -34,6 +40,7 @@ Framework metadata uses a separate two-part instance-storage key namespace:
 ```text
 ("forge_upgrade_v1", "admin")
 ("forge_upgrade_v1", "schema_version")
+("forge_upgrade_v1", "pending_target")
 ```
 
 This keeps framework state separate from each contract's existing `DataKey`
@@ -62,14 +69,15 @@ Upgrade and migration are intentionally two invocations:
 2. After the upgrade invocation commits, code in the new WASM executes
    `migrate` and runs migrations known only to that new code.
 
-Between calls, `storage_version()` remains old and `pending_target_version`
-is available. The executable may already be new, so deployments should pause
+Between calls, `storage_version()` remains old and `pending_upgrade()`
+returns the target. The executable may already be new, so deployments should pause
 calls that depend on the target schema and complete migration promptly.
 
 Each migration invocation is atomic. If a step fails, Soroban rolls back that
 invocation's migration writes and version increments; the pending target
-remains so the failure can be investigated and retried or deliberately
-cancelled by an authorized administrator. An upgrade that has not yet been
+remains so the failure can be investigated and retried, or abandoned with
+`cancel_upgrade`. Cancelling keeps the new code; to go back, call `upgrade` with
+the previous WASM hash and the unchanged storage version. An upgrade that has not yet been
 migrated must not be treated as complete from the storage-version perspective.
 
 ## Release checklist
@@ -82,7 +90,11 @@ migrated must not be treated as complete from the storage-version perspective.
    migration write; assert that both data and schema version roll back.
 4. Build and hash the new WASM, then call `upgrade` with the administrator,
    hash, and new schema version.
-5. Confirm `storage_version()` and validate representative migrated records.
+5. Call `migrate`, which also clears the pending target when the schema version
+   is unchanged.
+6. Confirm `storage_version()` and validate representative migrated records.
 
 The shared migration runner tests in `soroban-forge-shared-utils` exercise
 ordered steps, bounded version jumps, and rollback on a failing step.
+`crates/composition-tests/src/wasm_upgrade.rs` upgrades the compiled escrow to a
+second WASM (`crates/upgrade-fixture`) whose migrations the escrow does not have.

@@ -3,6 +3,16 @@
   "contract": "soroban-forge-vesting",
   "functions": [
     {
+      "name": "__constructor",
+      "inputs": [
+        {
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
       "name": "accept_reassignment",
       "inputs": [
         {
@@ -20,6 +30,18 @@
         {
           "name": "schedule_id",
           "type": "u64"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "cancel_upgrade",
+      "inputs": [
+        {
+          "name": "admin",
+          "type": "address"
         }
       ],
       "outputs": [
@@ -271,7 +293,7 @@
       ]
     },
     {
-      "name": "initialize_upgrade_admin",
+      "name": "migrate",
       "inputs": [
         {
           "name": "admin",
@@ -292,6 +314,13 @@
       ],
       "outputs": [
         "result<option<address>,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "pending_upgrade",
+      "inputs": [],
+      "outputs": [
+        "option<u32>"
       ]
     },
     {

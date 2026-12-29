@@ -179,10 +179,12 @@ test("ABI exposes the complete regenerated escrow function names", () => {
   const client = new Client({ ...networks.testnet, rpcUrl: DUMMY_RPC_URL });
   const funcNames = client.spec.funcs().map((f) => f.name().toString());
   const sortedExpected = [
+    "__constructor",
     "approve_milestone",
     "approve_release",
     "cancel",
     "cancel_basket",
+    "cancel_upgrade",
     "create_basket",
     "create_escrow",
     "create_escrow_with_arbiter_fee",
@@ -207,8 +209,9 @@ test("ABI exposes the complete regenerated escrow function names", () => {
     "get_milestones",
     "get_release_request",
     "get_status",
-    "initialize_upgrade_admin",
     "is_arbiter_registered",
+    "migrate",
+    "pending_upgrade",
     "preflight_deposit",
     "refund",
     "refund_basket",

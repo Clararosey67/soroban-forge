@@ -24,7 +24,10 @@ fn threshold_approved_wallet_action_funds_and_releases_escrow() {
         .address();
     let token_admin = StellarAssetClient::new(&env, &token_id);
     let token = TokenClient::new(&env, &token_id);
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let escrow_id = env.register(Escrow, (&Address::generate(&env),));
     let escrow = SorobanForgeEscrowClient::new(&env, &escrow_id);
@@ -125,7 +128,10 @@ fn wallet_escrow_insufficient_funds_rolls_back_and_retry_conserves() {
         .address();
     let token_admin = StellarAssetClient::new(&env, &token_id);
     let token = TokenClient::new(&env, &token_id);
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let escrow_id = env.register(Escrow, (&Address::generate(&env),));
     let escrow = SorobanForgeEscrowClient::new(&env, &escrow_id);

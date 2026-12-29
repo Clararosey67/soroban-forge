@@ -5,11 +5,17 @@
 - **Contract**: `soroban-forge-multi-sig-wallet`
 - **Crate**: `crates/multi-sig-wallet`
 - **Spec**: `packages/typescript-sdk/src/abi-fixtures/multisig.json` (`soroban-forge/contract-abi@1`)
-- **Entrypoints**: 51
+- **Entrypoints**: 54
 
 See also the [Multi-Sig Wallet guide](../multi-sig-wallet.md) and the [API reference index](./README.md).
 
 ## Entrypoints
+
+### `__constructor`
+
+- **Args**: `owners`: `vec<address>`, `threshold`: `u32`
+- **Returns**: None
+- **Errors**: None (function does not return a `Result`)
 
 ### `add_owner`
 
@@ -38,6 +44,12 @@ See also the [Multi-Sig Wallet guide](../multi-sig-wallet.md) and the [API refer
 ### `cancel_tx`
 
 - **Args**: `tx_id`: `u64`, `submitter`: `address`
+- **Returns**: `result<void,udt:ForgeError>`
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
+
+### `cancel_upgrade`
+
+- **Args**: `approvers`: `vec<address>`
 - **Returns**: `result<void,udt:ForgeError>`
 - **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
@@ -185,12 +197,6 @@ See also the [Multi-Sig Wallet guide](../multi-sig-wallet.md) and the [API refer
 - **Returns**: `result<void,udt:ForgeError>`
 - **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 
-### `initialize_upgrade_admin`
-
-- **Args**: `admin`: `address`
-- **Returns**: `result<void,udt:ForgeError>`
-- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
-
 ### `is_expired`
 
 - **Args**: `tx_id`: `u64`
@@ -221,11 +227,23 @@ See also the [Multi-Sig Wallet guide](../multi-sig-wallet.md) and the [API refer
 - **Returns**: `bool`
 - **Errors**: None (function does not return a `Result`)
 
+### `migrate`
+
+- **Args**: `approvers`: `vec<address>`
+- **Returns**: `result<void,udt:ForgeError>`
+- **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
+
 ### `pause_wallet`
 
 - **Args**: `approvers`: `vec<address>`
 - **Returns**: `result<void,udt:ForgeError>`
 - **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
+
+### `pending_upgrade`
+
+- **Args**: None
+- **Returns**: `option<u32>`
+- **Errors**: None (function does not return a `Result`)
 
 ### `propose_recovery`
 
@@ -313,7 +331,7 @@ See also the [Multi-Sig Wallet guide](../multi-sig-wallet.md) and the [API refer
 
 ### `upgrade`
 
-- **Args**: `admin`: `address`, `wasm_hash`: `bytesN`, `target_version`: `u32`
+- **Args**: `approvers`: `vec<address>`, `wasm_hash`: `bytesN`, `target_version`: `u32`
 - **Returns**: `result<void,udt:ForgeError>`
 - **Errors**: `ForgeError`: `Unauthorized` (1), `NotFound` (2), `InvalidInput` (3), `InsufficientFunds` (4), `AlreadyInitialized` (5), `NotInitialized` (6), `DeadlineReached` (7), `InsufficientAllowance` (8), `ArithmeticOverflow` (9), `Custom` (10), `TokenTransferFailed` (11), `ContractInvocationFailed` (12), `WithdrawalLimitExceeded` (13), `SubscriptionPastDue` (14), `ProposerCooldown` (15), `ReleasePending` (16), `InvalidState` (17), `TrancheIndexOutOfRange` (18), `ArbiterNotRegistered` (19), `ArbiterAlreadyRegistered` (20), `InsufficientProposerPower` (21), `ProposalExpired` (22)
 

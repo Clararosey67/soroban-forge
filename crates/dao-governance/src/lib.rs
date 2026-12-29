@@ -135,14 +135,26 @@ mod migrations;
 
 #[contractclient(name = "SorobanForgeDaoGovernanceClient")]
 pub trait SorobanForgeDaoGovernance {
-    /// Migrate storage and replace this contract's WASM atomically.
+    /// Replace this contract's WASM and record `target_version` as pending.
+    ///
+    /// No migration runs here: the new code runs its own through `migrate`.
     fn upgrade(
         env: Env,
         admin: Address,
         wasm_hash: soroban_sdk::BytesN<32>,
         target_version: u32,
     ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+    /// Run the migrations compiled into the current code up to the pending
+    /// target version, then clear it. A failed step rolls the call back.
     fn migrate(env: Env, admin: Address) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+    /// Abandon the pending migration, keeping the current code and storage.
+    ///
+    /// The WASM is not reverted; call `upgrade` with the old hash for that.
+    fn cancel_upgrade(
+        env: Env,
+        admin: Address,
+    ) -> Result<(), soroban_forge_shared_utils::ForgeError>;
+    /// Return the target version of an upgrade that has not been migrated yet.
     fn pending_upgrade(env: Env) -> Option<u32>;
     /// Return the current storage schema version (zero before setup).
     fn storage_version(env: Env) -> u32;
@@ -1001,6 +1013,10 @@ impl DaoGovernance {
         target_version: u32,
     ) -> Result<(), ForgeError> {
         soroban_forge_shared_utils::upgrade_contract(&env, &admin, &wasm_hash, target_version)
+    }
+
+    pub fn cancel_upgrade(env: Env, admin: Address) -> Result<(), ForgeError> {
+        soroban_forge_shared_utils::cancel_pending_upgrade(&env, &admin)
     }
 
     pub fn storage_version(env: Env) -> u32 {
@@ -7700,7 +7716,9 @@ mod tests {
 
         // Unauthenticated veto call is rejected when auths are not mocked.
         let env_strict = Env::default();
-        let id_strict = env_strict.register(DaoGovernance, ());
+        env_strict.mock_all_auths(); // the constructor needs the admin's signature
+        let id_strict = env_strict.register(DaoGovernance, (&Address::generate(&env_strict),));
+        env_strict.set_auths(&[]);
         let client_strict = DaoGovernanceClient::new(&env_strict, &id_strict);
         let token_strict = Address::generate(&env_strict);
         client_strict.initialize(&token_strict);

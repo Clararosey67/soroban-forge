@@ -3,6 +3,16 @@
   "contract": "soroban-forge-escrow",
   "functions": [
     {
+      "name": "__constructor",
+      "inputs": [
+        {
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
       "name": "approve_milestone",
       "inputs": [
         {
@@ -48,6 +58,18 @@
         {
           "name": "escrow_id",
           "type": "u64"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "cancel_upgrade",
+      "inputs": [
+        {
+          "name": "admin",
+          "type": "address"
         }
       ],
       "outputs": [
@@ -527,7 +549,19 @@
       ]
     },
     {
-      "name": "initialize_upgrade_admin",
+      "name": "is_arbiter_registered",
+      "inputs": [
+        {
+          "name": "arbiter",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        "bool"
+      ]
+    },
+    {
+      "name": "migrate",
       "inputs": [
         {
           "name": "admin",
@@ -539,15 +573,10 @@
       ]
     },
     {
-      "name": "is_arbiter_registered",
-      "inputs": [
-        {
-          "name": "arbiter",
-          "type": "address"
-        }
-      ],
+      "name": "pending_upgrade",
+      "inputs": [],
       "outputs": [
-        "bool"
+        "option<u32>"
       ]
     },
     {

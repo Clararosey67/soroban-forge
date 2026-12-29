@@ -11,7 +11,7 @@ use soroban_forge_shared_utils::ForgeError;
 use soroban_forge_subscription_payments::{
     SorobanForgeSubscriptionPaymentsClient, SubscriptionPayments, SubscriptionStatus,
 };
-use soroban_sdk::testutils::Ledger as _;
+use soroban_sdk::testutils::{Address as _, Ledger as _};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, Env, IntoVal, Symbol};
 
 const START: u64 = 2_000_000;
@@ -186,7 +186,10 @@ fn wallet_funds_prepaid_subscription_and_settles_charges_through_royalties() {
     let (env, actors) = setup_composition_env(START);
     let (token_admin_id, token_id, token_admin, _token) = deploy_sac_token(&env);
 
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let sub_id_addr = env.register(SubscriptionPayments, (&Address::generate(&env),));
     let subscriptions = SorobanForgeSubscriptionPaymentsClient::new(&env, &sub_id_addr);
@@ -366,7 +369,10 @@ fn wallet_subscription_and_settlement_failures_roll_back_atomically() {
     let (env, actors) = setup_composition_env(START);
     let (token_admin_id, token_id, token_admin, _token) = deploy_sac_token(&env);
 
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let sub_addr = env.register(SubscriptionPayments, (&Address::generate(&env),));
     let subscriptions = SorobanForgeSubscriptionPaymentsClient::new(&env, &sub_addr);
@@ -496,7 +502,10 @@ fn wallet_funds_subscription_with_auto_topup_and_provider_settles_into_escrow() 
     let (env, actors) = setup_composition_env(START);
     let (token_admin_id, token_id, token_admin, token) = deploy_sac_token(&env);
 
-    let wallet_id = env.register(MultiSigWallet, (&soroban_sdk::Vec::new(&env), &0_u32));
+    let wallet_id = env.register(
+        MultiSigWallet,
+        (&soroban_sdk::Vec::<soroban_sdk::Address>::new(&env), &0_u32),
+    );
     let wallet = SorobanForgeMultiSigWalletClient::new(&env, &wallet_id);
     let sub_addr = env.register(SubscriptionPayments, (&Address::generate(&env),));
     let subscriptions = SorobanForgeSubscriptionPaymentsClient::new(&env, &sub_addr);
