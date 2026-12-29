@@ -257,6 +257,7 @@ The proposal bond is the only token custody in this contract.
 | Entrypoint | Auth | Notes / failures |
 | --- | --- | --- |
 | `get_bond_config` | none | `NotInitialized` when no bond was configured |
+| `get_config_summary` | none | Voting token, governance address, policy and bond settings together; unset values are empty or zero; no TTL extension |
 | `get_dependencies` | none | `NotFound` for an unknown proposal |
 | `get_proposal` | none | `NotFound` for an unknown proposal |
 | `get_proposal_status` | none | `NotFound`; `DeadlineReached` on lazy status evaluation |
