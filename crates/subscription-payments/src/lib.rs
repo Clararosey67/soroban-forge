@@ -3068,6 +3068,8 @@ mod lifecycle_props;
 #[cfg(test)]
 mod metering;
 #[cfg(test)]
+mod metering_props;
+#[cfg(test)]
 mod plan;
 #[cfg(test)]
 mod prepaid;
