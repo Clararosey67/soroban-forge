@@ -167,6 +167,13 @@
       ]
     },
     {
+      "name": "get_config_summary",
+      "inputs": [],
+      "outputs": [
+        "udt:GovernanceConfigSummary"
+      ]
+    },
+    {
       "name": "get_delegate",
       "inputs": [
         {
@@ -1268,6 +1275,40 @@
         {
           "name": "ProposalExpired",
           "value": 22
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "GovernanceConfigSummary",
+      "fields": [
+        {
+          "name": "bond_amount",
+          "type": "i128"
+        },
+        {
+          "name": "bond_configured",
+          "type": "bool"
+        },
+        {
+          "name": "bond_token",
+          "type": "option<address>"
+        },
+        {
+          "name": "bond_treasury",
+          "type": "option<address>"
+        },
+        {
+          "name": "governance",
+          "type": "option<address>"
+        },
+        {
+          "name": "governance_token",
+          "type": "option<address>"
+        },
+        {
+          "name": "policy",
+          "type": "udt:GovernancePolicy"
         }
       ]
     },

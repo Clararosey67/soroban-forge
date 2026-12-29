@@ -52,7 +52,7 @@
       "clientModule": "dao",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/dao.ts": "69291f6f11f2e298c44219d635f7f01813b599c9c973c51f0f70454a5480ecc3"
+        "src/clients/dao.ts": "33ecae7f7729d127d83dd263e997ddc6b2d1e2a748a1516bd15aa0c4ab718dc1"
       },
       "standalonePackage": "dao-governance-client"
     }
