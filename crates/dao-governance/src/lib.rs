@@ -6357,7 +6357,7 @@ mod tests {
         let env = Env::default();
         env.mock_all_auths();
 
-        let contract_id = env.register(DaoGovernance, ());
+        let contract_id = env.register(DaoGovernance, (&Address::generate(&env),));
         let client = SorobanForgeDaoGovernanceClient::new(&env, &contract_id);
         let token = Address::generate(&env);
         let treasury = Address::generate(&env);
